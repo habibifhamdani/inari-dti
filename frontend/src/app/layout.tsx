@@ -16,9 +16,9 @@ import { LocaleProvider } from "@/context/LocaleContext";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "INARI DTI · Illustration Division · UKM Inari IPB",
+  title: "INARI DTI · Divisi Gambar · UKM Inari IPB",
   description:
-    "Draw to Impress platform for Divisi Gambar (GA) UKM Inari IPB University — lossless art showcase, blind tiered voting, and season leaderboard.",
+    "Platform Draw to Impress Divisi Gambar (GA) UKM Inari IPB University — galeri karya lossless, blind tiered voting, dan season leaderboard.",
 };
 
 export default function RootLayout({
@@ -27,7 +27,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="h-full antialiased">
+    <html lang="id" className="h-full antialiased">
       <body className="flex min-h-full flex-col bg-[#070B18] text-[#F4F7FF]">
         <LocaleProvider>
           <AuthProvider>

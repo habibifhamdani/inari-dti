@@ -15,12 +15,12 @@ const STORAGE_KEY = "inari_dti_locale";
 const LOCALE_EVENT = "inari-dti-locale-change";
 
 function readStoredLocale(): Locale {
-  if (typeof window === "undefined") return "en";
+  if (typeof window === "undefined") return "id";
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
-    return raw === "id" ? "id" : "en";
+    return raw === "en" ? "en" : "id";
   } catch {
-    return "en";
+    return "id";
   }
 }
 
@@ -44,18 +44,18 @@ interface LocaleContextValue {
 }
 
 const LocaleContext = createContext<LocaleContextValue>({
-  locale: "en",
-  isId: false,
+  locale: "id",
+  isId: true,
   setLocale: () => {},
   toggleLocale: () => {},
-  t: (en) => en,
+  t: (_en, id) => id,
 });
 
 export function LocaleProvider({ children }: { children: ReactNode }) {
   const locale = useSyncExternalStore<Locale>(
     subscribeLocale,
     readStoredLocale,
-    () => "en"
+    () => "id"
   );
 
   useEffect(() => {

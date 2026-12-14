@@ -232,11 +232,8 @@ export default function HomePage() {
   const dockT = easeInOutCubic(clamp((progress - 0.81) / 0.12));
   const isDocked = dockT > 0.55;
 
-  const scrollWarmMix = easeOutCubic(clamp((progress - 0.62) / 0.22));
-  const dockWarmBoost = isDocked && dockSelectedIdx === 4 ? 1 : 0.35;
-  const warmNebulaOpacity =
-    scrollWarmMix * (1 - dockT) + dockWarmBoost * dockT;
-  const coolNebulaOpacity = 1 - warmNebulaOpacity * 0.38;
+  const warmNebulaOpacity = easeOutCubic(clamp((progress - 0.62) / 0.22));
+  const coolNebulaOpacity = 1 - warmNebulaOpacity * 0.36;
 
   const starMetrics = CASSIOPEIA_STARS.map((star, i) => {
     const sliceStart = STORY_START + i * SLICE_LEN;
@@ -292,6 +289,11 @@ export default function HomePage() {
       arrivalFlare,
     };
   });
+
+  const fifthStarLit = starMetrics[CASSIOPEIA_STARS.length - 1]?.litLevel ?? 0;
+  const cassiopeiaArtBlend = easeOutCubic(
+    clamp(Math.max((fifthStarLit - 0.52) / 0.48, dockT))
+  );
 
   const getEdgeDraw = (edgeIdx: number): number => {
     if (dockT > 0.02) {
@@ -446,6 +448,29 @@ export default function HomePage() {
               className="tour-sky-layer absolute inset-0"
               style={{ "--dock-t": dockT } as CSSProperties}
             >
+              {/* Cassiopeia Celestial Constellation Art Overlay (reveals once all 5 stars ignite) */}
+              {cassiopeiaArtBlend > 0.005 && (
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute left-1/2 top-[41%] w-[104%] select-none"
+                  style={{
+                    opacity: cassiopeiaArtBlend * 0.44,
+                    transform: `translate3d(-50%, -50%, 0) scale(${
+                      0.94 + cassiopeiaArtBlend * 0.06
+                    })`,
+                    filter: "drop-shadow(0 0 28px rgba(143, 176, 255, 0.18))",
+                  }}
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src="/cassiopeia-art.webp"
+                    alt=""
+                    draggable={false}
+                    className="h-auto w-full object-contain"
+                  />
+                </div>
+              )}
+
               <svg
                 viewBox="0 0 100 100"
                 preserveAspectRatio="none"
