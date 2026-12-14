@@ -233,7 +233,13 @@ export const api = {
   },
 
   leaderboard: {
-    get: () => request<LeaderboardResponse>("/leaderboard"),
+    get: (period?: string) => {
+      const qs =
+        period && period !== "all"
+          ? `?period=${encodeURIComponent(period)}`
+          : "";
+      return request<LeaderboardResponse>(`/leaderboard${qs}`);
+    },
   },
 
   comments: {

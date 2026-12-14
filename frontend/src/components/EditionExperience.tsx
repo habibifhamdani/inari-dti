@@ -22,6 +22,7 @@ import { EditionComments } from "@/components/EditionComments";
 import { ExtensionPollCard } from "@/components/ExtensionPollCard";
 import { HallOfFamePodium } from "@/components/HallOfFamePodium";
 import { MasonryGallery } from "@/components/MasonryGallery";
+import { useSmoothScroll } from "@/components/SmoothScrollProvider";
 import { StatusBadge } from "@/components/StatusBadge";
 import { SubmissionModal } from "@/components/SubmissionModal";
 import { VotingDock } from "@/components/VotingDock";
@@ -60,6 +61,7 @@ function mapToVotes(map: Partial<Record<TierPoints, number>>): VoteEntry[] {
 
 export function EditionExperience({ slug }: EditionExperienceProps) {
   const { user } = useAuth();
+  const { stop: stopSmoothScroll, start: startSmoothScroll } = useSmoothScroll();
   const [data, setData] = useState<EditionDetailResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -130,6 +132,21 @@ export function EditionExperience({ slug }: EditionExperienceProps) {
       active = false;
     };
   }, [slug, user?.id]);
+
+  useEffect(() => {
+    if (referenceLightboxIndex === null) return;
+    stopSmoothScroll();
+    const prevHtmlOverflow = document.documentElement.style.overflow;
+    const prevBodyOverflow = document.body.style.overflow;
+    document.documentElement.style.overflow = "hidden";
+    document.body.style.overflow = "hidden";
+
+    return () => {
+      document.documentElement.style.overflow = prevHtmlOverflow;
+      document.body.style.overflow = prevBodyOverflow;
+      startSmoothScroll();
+    };
+  }, [referenceLightboxIndex, stopSmoothScroll, startSmoothScroll]);
 
   useEffect(() => {
     if (!toast) return;

@@ -7,11 +7,12 @@ use App\Enums\EditionStatus;
 use App\Models\BlacklistedUser;
 use App\Models\DtiEdition;
 use App\Models\User;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 
 class LeaderboardService
 {
-    public const CACHE_KEY = 'inari:dti:leaderboard:v1';
+    public const CACHE_VERSION_KEY = 'inari:dti:leaderboard:ver';
 
     public const SCORING_RULES = [
         'first' => 10,
@@ -25,7 +26,50 @@ class LeaderboardService
 
     public static function clearCache(): void
     {
-        Cache::forget(self::CACHE_KEY);
+        $current = (int) Cache::get(self::CACHE_VERSION_KEY, 1);
+        Cache::forever(self::CACHE_VERSION_KEY, $current + 1);
+    }
+
+    public static function normalizePeriod(?string $period): string
+    {
+        if (! is_string($period)) {
+            return 'all';
+        }
+
+        $trimmed = strtoupper(trim($period));
+        if ($trimmed === '' || $trimmed === 'ALL') {
+            return 'all';
+        }
+
+        if (preg_match('/^(\d{4})-H([12])$/', $trimmed) === 1) {
+            return $trimmed;
+        }
+
+        return 'all';
+    }
+
+    public static function formatPeriodLabel(string $period): string
+    {
+        if ($period === 'all') {
+            return 'All Time';
+        }
+
+        if (preg_match('/^(\d{4})-H([12])$/', $period, $matches) === 1) {
+            $year = $matches[1];
+            $half = $matches[2] === '1' ? 'First Half' : 'Second Half';
+
+            return "{$half} {$year}";
+        }
+
+        return $period;
+    }
+
+    public static function periodKeyForDate(Carbon $date): string
+    {
+        $local = $date->copy()->timezone('Asia/Jakarta');
+        $half = $local->month <= 6 ? 1 : 2;
+
+        return "{$local->year}-H{$half}";
     }
 
     public static function pointsForRank(int $rank): int
@@ -40,23 +84,36 @@ class LeaderboardService
     }
 
     /**
-     * Build the seasonal placement leaderboard across all completed DTI editions.
+     * Build the seasonal placement leaderboard across completed DTI editions,
+     * optionally filtered by a half-year period key (e.g. "2026-H1", "2026-H2", or "all").
      *
      * @return array{
      *     entries: array<int, array<string, mixed>>,
      *     my_standing: array<string, mixed>|null,
      *     meta: array{
+     *         period: string,
+     *         period_label: string,
+     *         available_periods: array<int, array{key: string, label: string}>,
      *         completed_editions_count: int,
      *         total_artists_count: int,
      *         scoring_rules: array<string, int>
      *     }
      * }
      */
-    public function getLeaderboard(?User $viewer = null): array
+    public function getLeaderboard(?User $viewer = null, ?string $period = 'all'): array
     {
-        /** @var array{entries: array<int, array<string, mixed>>, completed_editions_count: int} $computed */
-        $computed = Cache::remember(self::CACHE_KEY, now()->addMinutes(10), function (): array {
-            return $this->computeBaseLeaderboard();
+        $normalizedPeriod = self::normalizePeriod($period);
+        $version = (int) Cache::get(self::CACHE_VERSION_KEY, 1);
+        $cacheKey = "inari:dti:leaderboard:v{$version}:{$normalizedPeriod}";
+
+        /** @var array{
+         *     entries: array<int, array<string, mixed>>,
+         *     completed_editions_count: int,
+         *     available_periods: array<int, array{key: string, label: string}>
+         * } $computed
+         */
+        $computed = Cache::remember($cacheKey, now()->addMinutes(10), function () use ($normalizedPeriod): array {
+            return $this->computeBaseLeaderboard($normalizedPeriod);
         });
 
         $entries = $computed['entries'];
@@ -101,6 +158,9 @@ class LeaderboardService
             'entries' => $entries,
             'my_standing' => $myStanding,
             'meta' => [
+                'period' => $normalizedPeriod,
+                'period_label' => self::formatPeriodLabel($normalizedPeriod),
+                'available_periods' => $computed['available_periods'],
                 'completed_editions_count' => $computed['completed_editions_count'],
                 'total_artists_count' => count($entries),
                 'scoring_rules' => self::SCORING_RULES,
@@ -109,14 +169,74 @@ class LeaderboardService
     }
 
     /**
-     * @return array{entries: array<int, array<string, mixed>>, completed_editions_count: int}
+     * @return array{
+     *     entries: array<int, array<string, mixed>>,
+     *     completed_editions_count: int,
+     *     available_periods: array<int, array{key: string, label: string}>
+     * }
      */
-    private function computeBaseLeaderboard(): array
+    private function computeBaseLeaderboard(string $period): array
     {
-        $completedEditions = DtiEdition::query()
+        $allCompleted = DtiEdition::query()
             ->where('status', EditionStatus::Completed->value)
             ->orderBy('created_at')
             ->get();
+
+        $periodKeys = [];
+        $nowLocal = now()->timezone('Asia/Jakarta');
+        $minYear = min(2026, $nowLocal->year);
+        $maxYear = $nowLocal->year;
+        $maxHalfForMaxYear = $nowLocal->month <= 6 ? 1 : 2;
+
+        foreach ($allCompleted as $ed) {
+            $refDate = $ed->voting_deadline ?? $ed->created_at ?? now();
+            $key = self::periodKeyForDate($refDate);
+            $periodKeys[$key] = true;
+
+            $edLocal = $refDate->copy()->timezone('Asia/Jakarta');
+            if ($edLocal->year < $minYear) {
+                $minYear = $edLocal->year;
+            }
+            if ($edLocal->year > $maxYear) {
+                $maxYear = $edLocal->year;
+                $maxHalfForMaxYear = $edLocal->month <= 6 ? 1 : 2;
+            } elseif ($edLocal->year === $maxYear && $edLocal->month > 6) {
+                $maxHalfForMaxYear = 2;
+            }
+        }
+
+        // Always populate continuous half-years from minYear..maxYear (so e.g. First Half 2026, Second Half 2026, First Half 2027...)
+        for ($y = $minYear; $y <= $maxYear; $y++) {
+            $periodKeys["{$y}-H1"] = true;
+            if ($y < $maxYear || $maxHalfForMaxYear === 2) {
+                $periodKeys["{$y}-H2"] = true;
+            }
+        }
+
+        if ($period !== 'all') {
+            $periodKeys[$period] = true;
+        }
+
+        $sortedPeriodKeys = array_keys($periodKeys);
+        rsort($sortedPeriodKeys, SORT_STRING);
+
+        $availablePeriods = [
+            ['key' => 'all', 'label' => 'All Time'],
+        ];
+        foreach ($sortedPeriodKeys as $key) {
+            $availablePeriods[] = [
+                'key' => $key,
+                'label' => self::formatPeriodLabel($key),
+            ];
+        }
+
+        $filteredEditions = $period === 'all'
+            ? $allCompleted
+            : $allCompleted->filter(function (DtiEdition $ed) use ($period): bool {
+                $refDate = $ed->voting_deadline ?? $ed->created_at ?? now();
+
+                return self::periodKeyForDate($refDate) === $period;
+            })->values();
 
         $bannedUserIds = BlacklistedUser::query()
             ->where('level', BlacklistLevel::FullBan->value)
@@ -128,7 +248,7 @@ class LeaderboardService
         /** @var array<int, array<string, mixed>> $byUser */
         $byUser = [];
 
-        foreach ($completedEditions as $edition) {
+        foreach ($filteredEditions as $edition) {
             $result = $this->standingsService->getStandings($edition);
 
             foreach ($result['standings'] as $row) {
@@ -222,7 +342,8 @@ class LeaderboardService
 
         return [
             'entries' => $entries,
-            'completed_editions_count' => $completedEditions->count(),
+            'completed_editions_count' => $filteredEditions->count(),
+            'available_periods' => $availablePeriods,
         ];
     }
 }

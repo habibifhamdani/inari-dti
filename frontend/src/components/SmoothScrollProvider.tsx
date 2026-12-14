@@ -16,6 +16,8 @@ interface SmoothScrollContextValue {
     target: number | string | HTMLElement,
     options?: { offset?: number; duration?: number; immediate?: boolean }
   ) => void;
+  stop: () => void;
+  start: () => void;
 }
 
 const SmoothScrollContext = createContext<SmoothScrollContextValue>({
@@ -36,6 +38,8 @@ const SmoothScrollContext = createContext<SmoothScrollContextValue>({
       });
     }
   },
+  stop: () => {},
+  start: () => {},
 });
 
 export function SmoothScrollProvider({ children }: { children: ReactNode }) {
@@ -106,8 +110,16 @@ export function SmoothScrollProvider({ children }: { children: ReactNode }) {
     []
   );
 
+  const stop = useCallback(() => {
+    lenisRef.current?.stop();
+  }, []);
+
+  const start = useCallback(() => {
+    lenisRef.current?.start();
+  }, []);
+
   return (
-    <SmoothScrollContext.Provider value={{ scrollTo }}>
+    <SmoothScrollContext.Provider value={{ scrollTo, stop, start }}>
       {children}
     </SmoothScrollContext.Provider>
   );

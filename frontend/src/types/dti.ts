@@ -106,10 +106,18 @@ export interface LeaderboardEntry {
   };
 }
 
+export interface LeaderboardPeriodOption {
+  key: string;
+  label: string;
+}
+
 export interface LeaderboardResponse {
   entries: LeaderboardEntry[];
   my_standing: LeaderboardEntry | null;
   meta: {
+    period: string;
+    period_label: string;
+    available_periods: LeaderboardPeriodOption[];
     completed_editions_count: number;
     total_artists_count: number;
     scoring_rules: {
@@ -243,10 +251,18 @@ export interface LeaderboardEntry {
   };
 }
 
+export interface LeaderboardPeriodOption {
+  key: string;
+  label: string;
+}
+
 export interface LeaderboardResponse {
   entries: LeaderboardEntry[];
   my_standing: LeaderboardEntry | null;
   meta: {
+    period: string;
+    period_label: string;
+    available_periods: LeaderboardPeriodOption[];
     completed_editions_count: number;
     total_artists_count: number;
     scoring_rules: {

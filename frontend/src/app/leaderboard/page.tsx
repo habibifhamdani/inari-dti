@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import {
   Award,
+  CalendarRange,
   Crown,
   Flame,
   Loader2,
@@ -79,6 +80,7 @@ function PodiumBadges({ entry }: { entry: LeaderboardEntry }) {
 
 export default function LeaderboardPage() {
   const { user } = useAuth();
+  const [selectedPeriod, setSelectedPeriod] = useState<string>("all");
   const [data, setData] = useState<LeaderboardResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -87,7 +89,7 @@ export default function LeaderboardPage() {
     let active = true;
     (async () => {
       try {
-        const res = await api.leaderboard.get();
+        const res = await api.leaderboard.get(selectedPeriod);
         if (active) {
           setError(null);
           setData(res);
@@ -108,11 +110,15 @@ export default function LeaderboardPage() {
     return () => {
       active = false;
     };
-  }, [user?.id]);
+  }, [user?.id, selectedPeriod]);
 
   const entries = data?.entries ?? [];
   const topThree = entries.slice(0, 3);
   const myStanding = data?.my_standing ?? null;
+  const availablePeriods = data?.meta.available_periods ?? [
+    { key: "all", label: "All Time" },
+  ];
+  const periodLabel = data?.meta.period_label ?? "All Time";
   const rules = data?.meta.scoring_rules ?? {
     first: 10,
     second: 7,
@@ -157,24 +163,73 @@ export default function LeaderboardPage() {
           )}
         </div>
 
-        {/* Scoring Breakdown Legend */}
-        <div className="flex flex-wrap items-center gap-2 text-xs text-[#AEB9D2]">
-          <span className="mr-1 font-semibold text-[#F4F7FF]">Bobot Poin:</span>
-          <span className="rounded-full border border-[#F2761B]/40 bg-[#F2761B]/12 px-2.5 py-0.5 font-mono text-[#FFB27A]">
-            1st · +{rules.first}
-          </span>
-          <span className="rounded-full border border-[#8FB0FF]/35 bg-[#5D87FF]/12 px-2.5 py-0.5 font-mono text-[#F4F7FF]">
-            2nd · +{rules.second}
-          </span>
-          <span className="rounded-full border border-[#FFB27A]/35 bg-[#FFB27A]/10 px-2.5 py-0.5 font-mono text-[#FFB27A]">
-            3rd · +{rules.third}
-          </span>
-          <span className="rounded-full border border-white/15 bg-white/5 px-2.5 py-0.5 font-mono text-[#AEB9D2]">
-            Rank 4–6 · +{rules.honorable_mention}
-          </span>
-          <span className="rounded-full border border-white/15 bg-white/5 px-2.5 py-0.5 font-mono text-[#AEB9D2]">
-            Submit Sah · +{rules.participant}
-          </span>
+        {/* Period Filter (All Time / First Half YYYY / Second Half YYYY) */}
+        <div className="flex flex-col gap-3 pt-1 sm:flex-row sm:items-center sm:justify-between">
+          <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0">
+            <span className="mr-1 inline-flex shrink-0 items-center gap-1.5 text-xs font-semibold text-[#8FB0FF]">
+              <CalendarRange className="h-3.5 w-3.5" />
+              Periode:
+            </span>
+            {availablePeriods.length <= 6 ? (
+              availablePeriods.map((opt) => {
+                const isActive = selectedPeriod === opt.key;
+                return (
+                  <button
+                    key={opt.key}
+                    type="button"
+                    onClick={() => {
+                      if (opt.key !== selectedPeriod) {
+                        setLoading(true);
+                        setSelectedPeriod(opt.key);
+                      }
+                    }}
+                    className={`shrink-0 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+                      isActive
+                        ? "border-[#8FB0FF]/60 bg-[#5D87FF]/20 text-[#F4F7FF]"
+                        : "border-white/12 bg-[#0D1326]/70 text-[#AEB9D2] hover:border-[#8FB0FF]/40 hover:text-[#F4F7FF]"
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                );
+              })
+            ) : (
+              <select
+                value={selectedPeriod}
+                onChange={(e) => {
+                  setLoading(true);
+                  setSelectedPeriod(e.target.value);
+                }}
+                aria-label="Filter Periode Season Leaderboard"
+                className="rounded-full border border-white/15 bg-[#0D1326] px-4 py-1.5 text-xs font-semibold text-[#F4F7FF] focus:border-[#8FB0FF]/60 focus:outline-none"
+              >
+                {availablePeriods.map((opt) => (
+                  <option key={opt.key} value={opt.key}>
+                    {opt.label}
+                  </option>
+                ))}
+              </select>
+            )}
+          </div>
+
+          {/* Scoring Breakdown Legend */}
+          <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-[#AEB9D2]">
+            <span className="rounded-full border border-[#F2761B]/40 bg-[#F2761B]/12 px-2 py-0.5 font-mono text-[#FFB27A]">
+              1st +{rules.first}
+            </span>
+            <span className="rounded-full border border-[#8FB0FF]/35 bg-[#5D87FF]/12 px-2 py-0.5 font-mono text-[#F4F7FF]">
+              2nd +{rules.second}
+            </span>
+            <span className="rounded-full border border-[#FFB27A]/35 bg-[#FFB27A]/10 px-2 py-0.5 font-mono text-[#FFB27A]">
+              3rd +{rules.third}
+            </span>
+            <span className="rounded-full border border-white/15 bg-white/5 px-2 py-0.5 font-mono text-[#AEB9D2]">
+              Top 6 +{rules.honorable_mention}
+            </span>
+            <span className="rounded-full border border-white/15 bg-white/5 px-2 py-0.5 font-mono text-[#AEB9D2]">
+              Submit +{rules.participant}
+            </span>
+          </div>
         </div>
       </section>
 
@@ -249,10 +304,12 @@ export default function LeaderboardPage() {
         <div className="fansky-rail bg-[#0D1326]/55 px-6 py-16 text-center">
           <Trophy className="mx-auto h-8 w-8 text-[#8FB0FF]" />
           <h2 className="mt-4 text-lg font-bold text-[#F4F7FF]">
-            Belum Ada Edisi Selesai
+            Belum Ada Edisi Selesai ({periodLabel})
           </h2>
           <p className="mx-auto mt-1.5 max-w-sm text-sm text-[#AEB9D2]">
-            Klasemen otomatis terisi setelah edisi pertama selesai voting.
+            {selectedPeriod === "all"
+              ? "Klasemen otomatis terisi setelah edisi pertama selesai voting."
+              : `Belum ada edisi yang selesai pada periode ${periodLabel}.`}
           </p>
           <div className="mt-6 flex justify-center gap-3">
             <Link

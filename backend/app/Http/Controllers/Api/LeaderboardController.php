@@ -11,8 +11,13 @@ class LeaderboardController extends Controller
 {
     public function index(Request $request, LeaderboardService $leaderboardService): JsonResponse
     {
+        $period = $request->query('period');
+
         return response()->json(
-            $leaderboardService->getLeaderboard($request->user())
+            $leaderboardService->getLeaderboard(
+                $request->user(),
+                is_string($period) ? $period : 'all',
+            )
         );
     }
 }

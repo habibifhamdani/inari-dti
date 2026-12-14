@@ -182,4 +182,84 @@ class LeaderboardTest extends TestCase
             ->assertJsonPath('my_standing.rank', 1)
             ->assertJsonPath('my_standing.season_points', 17);
     }
+
+    public function test_leaderboard_filters_by_half_year_period(): void
+    {
+        LeaderboardService::clearCache();
+
+        $alice = User::factory()->create(['name' => 'Alice H1']);
+        $bob = User::factory()->create(['name' => 'Bob H2']);
+        $voter = User::factory()->create(['name' => 'Voter']);
+
+        $edH1 = DtiEdition::query()->create([
+            'title' => 'First Half 2026 Edition',
+            'slug' => 'h1-2026',
+            'prompt' => 'Spring art.',
+            'status' => EditionStatus::Completed,
+            'submission_deadline' => '2026-03-10 10:00:00',
+            'voting_deadline' => '2026-03-20 10:00:00',
+        ]);
+        $subAlice = Submission::query()->create([
+            'edition_id' => $edH1->id,
+            'user_id' => $alice->id,
+            'image_url' => 'https://cdn.example.com/h1.png',
+            'thumbnail_url' => 'https://cdn.example.com/h1.webp',
+            'image_path' => 'editions/10/submissions/1/h1.png',
+            'thumbnail_path' => 'editions/10/thumbnails/1/h1.webp',
+        ]);
+        Vote::query()->create([
+            'edition_id' => $edH1->id,
+            'voter_id' => $voter->id,
+            'submission_id' => $subAlice->id,
+            'tier_points' => 5,
+        ]);
+
+        $edH2 = DtiEdition::query()->create([
+            'title' => 'Second Half 2026 Edition',
+            'slug' => 'h2-2026',
+            'prompt' => 'Autumn art.',
+            'status' => EditionStatus::Completed,
+            'submission_deadline' => '2026-09-10 10:00:00',
+            'voting_deadline' => '2026-09-20 10:00:00',
+        ]);
+        $subBob = Submission::query()->create([
+            'edition_id' => $edH2->id,
+            'user_id' => $bob->id,
+            'image_url' => 'https://cdn.example.com/h2.png',
+            'thumbnail_url' => 'https://cdn.example.com/h2.webp',
+            'image_path' => 'editions/11/submissions/2/h2.png',
+            'thumbnail_path' => 'editions/11/thumbnails/2/h2.webp',
+        ]);
+        Vote::query()->create([
+            'edition_id' => $edH2->id,
+            'voter_id' => $voter->id,
+            'submission_id' => $subBob->id,
+            'tier_points' => 5,
+        ]);
+
+        $this->getJson('/api/leaderboard?period=2026-H1')
+            ->assertOk()
+            ->assertJsonPath('meta.period', '2026-H1')
+            ->assertJsonPath('meta.period_label', 'First Half 2026')
+            ->assertJsonPath('meta.completed_editions_count', 1)
+            ->assertJsonCount(1, 'entries')
+            ->assertJsonPath('entries.0.user.name', 'Alice H1')
+            ->assertJsonPath('entries.0.season_points', 10);
+
+        $this->getJson('/api/leaderboard?period=2026-H2')
+            ->assertOk()
+            ->assertJsonPath('meta.period', '2026-H2')
+            ->assertJsonPath('meta.period_label', 'Second Half 2026')
+            ->assertJsonPath('meta.completed_editions_count', 1)
+            ->assertJsonCount(1, 'entries')
+            ->assertJsonPath('entries.0.user.name', 'Bob H2')
+            ->assertJsonPath('entries.0.season_points', 10);
+
+        $this->getJson('/api/leaderboard?period=2027-H1')
+            ->assertOk()
+            ->assertJsonPath('meta.period', '2027-H1')
+            ->assertJsonPath('meta.period_label', 'First Half 2027')
+            ->assertJsonPath('meta.completed_editions_count', 0)
+            ->assertJsonCount(0, 'entries');
+    }
 }

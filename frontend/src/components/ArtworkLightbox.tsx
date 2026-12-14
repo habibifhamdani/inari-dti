@@ -13,6 +13,7 @@ import {
   ZoomOut,
 } from "lucide-react";
 import { Avatar } from "@/components/Avatar";
+import { useSmoothScroll } from "@/components/SmoothScrollProvider";
 import { api, ApiError } from "@/lib/api";
 import { VOTE_TIERS } from "@/lib/tiers";
 import type { EditionStatus, Submission, TierPoints } from "@/types/dti";
@@ -51,12 +52,14 @@ function LightboxSession({
   onNavigate,
   onAssignTier,
 }: LightboxSessionProps) {
+  const { stop: stopSmoothScroll, start: startSmoothScroll } = useSmoothScroll();
   const [scale, setScale] = useState(1);
   const [offset, setOffset] = useState({ x: 0, y: 0 });
   const [isDragging, setIsDragging] = useState(false);
   const [downloading, setDownloading] = useState(false);
   const [downloadError, setDownloadError] = useState<string | null>(null);
   const dragStartRef = useRef<{ x: number; y: number } | null>(null);
+  const viewportRef = useRef<HTMLDivElement | null>(null);
 
   const resetTransform = () => {
     setScale(1);
@@ -83,6 +86,37 @@ function LightboxSession({
   };
 
   useEffect(() => {
+    stopSmoothScroll();
+    const prevHtmlOverflow = document.documentElement.style.overflow;
+    const prevBodyOverflow = document.body.style.overflow;
+    document.documentElement.style.overflow = "hidden";
+    document.body.style.overflow = "hidden";
+
+    return () => {
+      document.documentElement.style.overflow = prevHtmlOverflow;
+      document.body.style.overflow = prevBodyOverflow;
+      startSmoothScroll();
+    };
+  }, [stopSmoothScroll, startSmoothScroll]);
+
+  useEffect(() => {
+    const viewport = viewportRef.current;
+    if (!viewport) return;
+
+    const onWheel = (e: WheelEvent) => {
+      e.preventDefault();
+      e.stopPropagation();
+      const delta = e.deltaY < 0 ? 0.2 : -0.2;
+      setScale((prev) => Math.min(4, Math.max(0.5, Number((prev + delta).toFixed(2)))));
+    };
+
+    viewport.addEventListener("wheel", onWheel, { passive: false });
+    return () => {
+      viewport.removeEventListener("wheel", onWheel);
+    };
+  }, []);
+
+  useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         onClose();
@@ -103,12 +137,6 @@ function LightboxSession({
 
   const clampScale = (next: number) =>
     Math.min(4, Math.max(0.5, Number(next.toFixed(2))));
-
-  const handleWheel = (e: React.WheelEvent<HTMLDivElement>) => {
-    e.preventDefault();
-    const delta = e.deltaY < 0 ? 0.2 : -0.2;
-    setScale((prev) => clampScale(prev + delta));
-  };
 
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (scale <= 1 && offset.x === 0 && offset.y === 0) return;
@@ -234,12 +262,12 @@ function LightboxSession({
 
       {/* Main Viewport */}
       <div
-        onWheel={handleWheel}
+        ref={viewportRef}
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
         onPointerCancel={handlePointerUp}
-        className={`relative flex flex-1 items-center justify-center overflow-hidden select-none ${
+        className={`relative flex flex-1 touch-none items-center justify-center overflow-hidden overscroll-contain select-none ${
           scale > 1
             ? isDragging
               ? "cursor-grabbing"
