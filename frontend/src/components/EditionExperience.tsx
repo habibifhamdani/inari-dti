@@ -11,7 +11,6 @@ import {
   Loader2,
   Lock,
   RefreshCw,
-  Sparkles,
   Upload,
 } from "lucide-react";
 import { ArtworkLightbox } from "@/components/ArtworkLightbox";
@@ -248,30 +247,25 @@ export function EditionExperience({ slug }: EditionExperienceProps) {
   if (!data?.edition) {
     return (
       <div className="cosmos-starfield mx-auto max-w-4xl px-4 py-24 text-center sm:px-6">
-        <div className="mx-auto max-w-xl space-y-5">
-          <div className="inline-flex items-center gap-2 rounded-full border border-[#8FB0FF]/30 bg-[#5D87FF]/10 px-3.5 py-1 text-xs font-semibold text-[#8FB0FF]">
-            <Sparkles className="h-3.5 w-3.5 text-[#FFB27A]" />
-            Divisi Gambar · UKM Inari IPB
-          </div>
+        <div className="mx-auto max-w-lg space-y-5">
           <h1 className="text-3xl font-bold tracking-[-0.03em] text-[#F4F7FF] sm:text-4xl">
-            Belum Ada Edisi DTI Aktif
+            Belum Ada Edisi Aktif
           </h1>
-          <p className="text-sm leading-relaxed text-[#AEB9D2] sm:text-base">
-            Pantau terus pengumuman edisi berikutnya, intip Leaderboard musim,
-            atau pelajari alur Draw to Impress lewat tur interaktif.
+          <p className="text-sm text-[#AEB9D2] sm:text-base">
+            Pantau edisi berikutnya atau lihat arsip dan klasemen musim.
           </p>
           <div className="flex flex-wrap justify-center gap-3 pt-2">
-            <Link
-              href="/tour"
-              className="rounded-[17.5px] bg-[#F4F7FF] px-6 py-2.5 text-sm font-semibold text-[#070B18] transition-colors hover:bg-white"
-            >
-              Take the Tour
-            </Link>
             <Link
               href="/archive"
               className="rounded-[17.5px] border border-white/25 px-6 py-2.5 text-sm font-semibold text-[#F4F7FF] transition-colors hover:border-[#8FB0FF]/60"
             >
               Lihat Archive
+            </Link>
+            <Link
+              href="/leaderboard"
+              className="rounded-[17.5px] border border-white/25 px-6 py-2.5 text-sm font-semibold text-[#F4F7FF] transition-colors hover:border-[#8FB0FF]/60"
+            >
+              Leaderboard
             </Link>
             {isAdminRole(user) && (
               <Link
@@ -378,23 +372,6 @@ export function EditionExperience({ slug }: EditionExperienceProps) {
         </div>
       )}
 
-      {!user && !slug && (
-        <div className="fansky-rail flex flex-col justify-between gap-3 bg-[#0D1326]/55 px-5 py-3.5 sm:flex-row sm:items-center">
-          <div className="flex items-center gap-3 text-sm text-[#AEB9D2]">
-            <Compass className="h-4 w-4 shrink-0 text-[#FFB27A]" />
-            <span>
-              Baru pertama ikut <strong className="text-[#F4F7FF]">Draw to Impress</strong>? Ikuti panduan konstelasi 5 tahap kami sebelum mulai berkarya.
-            </span>
-          </div>
-          <Link
-            href="/tour"
-            className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[#8FB0FF]/40 bg-[#5D87FF]/12 px-4 py-1.5 text-xs font-semibold text-[#F4F7FF] transition-colors hover:bg-[#5D87FF]/25"
-          >
-            Take the Tour
-          </Link>
-        </div>
-      )}
-
       {/* Open Editorial Cosmos Hero */}
       <section className="cosmos-starfield relative overflow-hidden border-b border-white/[0.08] pb-10 pt-2">
         <div className="flex flex-col gap-8 lg:flex-row lg:items-start lg:justify-between">
@@ -457,7 +434,7 @@ export function EditionExperience({ slug }: EditionExperienceProps) {
               )}
 
               <Link
-                href="/tour"
+                href="/"
                 className="inline-flex items-center gap-2 rounded-[17.5px] border border-white/25 px-5 py-3 text-sm font-semibold text-[#F4F7FF] transition-colors hover:border-[#8FB0FF]/60 hover:bg-[#5D87FF]/10"
               >
                 <Compass className="h-4 w-4 text-[#8FB0FF]" />
@@ -548,16 +525,13 @@ export function EditionExperience({ slug }: EditionExperienceProps) {
 
       {/* Voting Instructions Banner */}
       {edition.status === "voting_open" && (
-        <section className="fansky-rail flex items-start gap-3 bg-[#0D1326]/65 px-5 py-4 text-sm text-[#AEB9D2]" data-active="true">
+        <section className="fansky-rail flex items-start gap-3 bg-[#0D1326]/65 px-5 py-3.5 text-sm text-[#AEB9D2]" data-active="true">
           <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#8FB0FF]" />
-          <div>
-            <span className="font-semibold text-[#F4F7FF]">
-              Tiered Voting Dibuka:
-            </span>{" "}
-            Alokasikan antara <strong>1 hingga 5 tier</strong> (Netherite 5pt
-            sampai Copper 1pt) ke karya favoritmu lewat dock di bawah atau klik
-            karya untuk inspect lossless. Tidak wajib mengisi semua 5 slot.
-          </div>
+          <span>
+            <strong className="text-[#F4F7FF]">Tiered Voting:</strong> Pilih 1–5
+            karya favorit (Netherite 5pt → Copper 1pt) lewat dock di bawah atau
+            lightbox.
+          </span>
         </section>
       )}
 
@@ -597,20 +571,19 @@ export function EditionExperience({ slug }: EditionExperienceProps) {
         </div>
 
         {submissionsLocked ? (
-          <div className="fansky-rail bg-[#0D1326]/55 px-6 py-16 text-center">
-            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl border border-[#8FB0FF]/25 bg-[#5D87FF]/12 text-[#8FB0FF]">
+          <div className="fansky-rail bg-[#0D1326]/55 px-6 py-14 text-center">
+            <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-2xl border border-[#8FB0FF]/25 bg-[#5D87FF]/12 text-[#8FB0FF]">
               <Lock className="h-5 w-5" />
             </div>
             <h3 className="mt-4 text-base font-bold text-[#F4F7FF]">
-              Galeri Karya Terkunci Selama Periode Pengumpulan
+              Galeri Terkunci Hingga Tenggat Submit
             </h3>
-            <p className="mx-auto mt-1.5 max-w-lg text-sm text-[#AEB9D2]">
-              Karya peserta ({edition.visible_submissions_count} karya masuk)
-              baru dapat dilihat secara publik setelah tenggat submission{" "}
+            <p className="mx-auto mt-1.5 max-w-md text-sm text-[#AEB9D2]">
+              {edition.visible_submissions_count} karya masuk · terbuka pada{" "}
               <span className="font-mono text-[#F4F7FF]">
                 {new Date(edition.submission_deadline).toLocaleString("id-ID")}
-              </span>{" "}
-              berakhir, kecuali oleh Admin / Kadiv GA.
+              </span>
+              .
             </p>
           </div>
         ) : (

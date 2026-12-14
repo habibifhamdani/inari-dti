@@ -5,7 +5,6 @@ import { usePathname } from "next/navigation";
 import {
   AlertTriangle,
   Archive,
-  Compass,
   LogOut,
   Shield,
   Trophy,
@@ -24,6 +23,13 @@ export function Navbar() {
       active
         ? "bg-[#5D87FF]/15 text-[#F4F7FF] ring-1 ring-[#8FB0FF]/30"
         : "text-[#AEB9D2] hover:text-[#F4F7FF] hover:bg-white/[0.05]"
+    }`;
+
+  const mobileLinkClass = (active: boolean) =>
+    `rounded-full px-2.5 py-1 text-xs font-medium whitespace-nowrap transition-colors ${
+      active
+        ? "bg-[#5D87FF]/15 text-[#F4F7FF] ring-1 ring-[#8FB0FF]/30"
+        : "text-[#AEB9D2] hover:text-[#F4F7FF]"
     }`;
 
   return (
@@ -50,7 +56,10 @@ export function Navbar() {
           </Link>
 
           <nav className="hidden items-center gap-1 md:flex">
-            <Link href="/" className={navLinkClass(pathname === "/")}>
+            <Link
+              href="/active"
+              className={navLinkClass(pathname.startsWith("/active"))}
+            >
               Active Edition
             </Link>
             <Link
@@ -69,15 +78,6 @@ export function Navbar() {
               <span className="inline-flex items-center gap-1.5">
                 <Archive className="h-3.5 w-3.5" />
                 Archive
-              </span>
-            </Link>
-            <Link
-              href="/tour"
-              className={navLinkClass(pathname.startsWith("/tour"))}
-            >
-              <span className="inline-flex items-center gap-1.5">
-                <Compass className="h-3.5 w-3.5 text-[#8FB0FF]" />
-                Tour
               </span>
             </Link>
             {isAdmin && (
@@ -163,54 +163,31 @@ export function Navbar() {
 
       {/* Mobile Nav */}
       <div className="no-scrollbar flex items-center gap-1 overflow-x-auto border-t border-[#1F2430] px-3 py-1.5 md:hidden">
+        <Link href="/" className={mobileLinkClass(pathname === "/")}>
+          Home
+        </Link>
         <Link
-          href="/"
-          className={`rounded-full px-2.5 py-1 text-xs font-medium whitespace-nowrap transition-colors ${
-            pathname === "/"
-              ? "bg-[#5D87FF]/15 text-[#F4F7FF] ring-1 ring-[#8FB0FF]/30"
-              : "text-[#AEB9D2] hover:text-[#F4F7FF]"
-          }`}
+          href="/active"
+          className={mobileLinkClass(pathname.startsWith("/active"))}
         >
           Active
         </Link>
         <Link
           href="/leaderboard"
-          className={`rounded-full px-2.5 py-1 text-xs font-medium whitespace-nowrap transition-colors ${
-            pathname.startsWith("/leaderboard")
-              ? "bg-[#5D87FF]/15 text-[#F4F7FF] ring-1 ring-[#8FB0FF]/30"
-              : "text-[#AEB9D2] hover:text-[#F4F7FF]"
-          }`}
+          className={mobileLinkClass(pathname.startsWith("/leaderboard"))}
         >
           Leaderboard
         </Link>
         <Link
           href="/archive"
-          className={`rounded-full px-2.5 py-1 text-xs font-medium whitespace-nowrap transition-colors ${
-            pathname.startsWith("/archive")
-              ? "bg-[#5D87FF]/15 text-[#F4F7FF] ring-1 ring-[#8FB0FF]/30"
-              : "text-[#AEB9D2] hover:text-[#F4F7FF]"
-          }`}
+          className={mobileLinkClass(pathname.startsWith("/archive"))}
         >
           Archive
-        </Link>
-        <Link
-          href="/tour"
-          className={`rounded-full px-2.5 py-1 text-xs font-medium whitespace-nowrap transition-colors ${
-            pathname.startsWith("/tour")
-              ? "bg-[#5D87FF]/15 text-[#F4F7FF] ring-1 ring-[#8FB0FF]/30"
-              : "text-[#AEB9D2] hover:text-[#F4F7FF]"
-          }`}
-        >
-          Tour
         </Link>
         {isAdmin && (
           <Link
             href="/admin"
-            className={`rounded-full px-2.5 py-1 text-xs font-medium whitespace-nowrap transition-colors ${
-              pathname.startsWith("/admin")
-                ? "bg-[#5D87FF]/15 text-[#F4F7FF] ring-1 ring-[#8FB0FF]/30"
-                : "text-[#AEB9D2] hover:text-[#F4F7FF]"
-            }`}
+            className={mobileLinkClass(pathname.startsWith("/admin"))}
           >
             Admin
           </Link>

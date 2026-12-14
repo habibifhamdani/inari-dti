@@ -1,11 +1,11 @@
 import Link from "next/link";
-import { Compass, Layers, Shield, Sparkles, Trophy } from "lucide-react";
+import { Compass, Layers, Sparkles, Trophy } from "lucide-react";
 
 export function Footer() {
   return (
-    <footer className="border-t border-[#1F2430] bg-[#080A12] py-12 text-sm text-[#AEB9D2]">
-      <div className="mx-auto grid max-w-7xl grid-cols-1 gap-10 px-4 sm:px-6 md:grid-cols-3">
-        <div className="space-y-3">
+    <footer className="border-t border-[#1F2430] bg-[#080A12] py-10 text-sm text-[#AEB9D2]">
+      <div className="mx-auto grid max-w-7xl grid-cols-1 gap-8 px-4 sm:px-6 md:grid-cols-3">
+        <div className="space-y-2.5">
           <div className="flex items-center gap-2.5">
             <div className="h-8 w-8 overflow-hidden rounded-lg border border-white/15 bg-[#0D1326]">
               {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -20,19 +20,27 @@ export function Footer() {
             </div>
           </div>
           <p className="max-w-xs text-xs leading-relaxed text-[#AEB9D2]">
-            Platform Draw to Impress untuk Divisi Gambar (GA) UKM Inari IPB
-            University — lossless showcase, blind voting, dan musim peringkat.
+            Draw to Impress · Divisi Gambar UKM Inari IPB.
           </p>
         </div>
 
-        <div className="space-y-3">
+        <div className="space-y-2.5">
           <div className="text-xs font-bold uppercase tracking-wider text-[#8FB0FF]">
             Navigasi
           </div>
-          <ul className="space-y-2 text-xs">
+          <ul className="space-y-1.5 text-xs">
             <li>
               <Link
                 href="/"
+                className="inline-flex items-center gap-1.5 transition-colors hover:text-[#F4F7FF]"
+              >
+                <Compass className="h-3.5 w-3.5 text-[#5D87FF]" />
+                Home &amp; Tour
+              </Link>
+            </li>
+            <li>
+              <Link
+                href="/active"
                 className="inline-flex items-center gap-1.5 transition-colors hover:text-[#F4F7FF]"
               >
                 <Sparkles className="h-3.5 w-3.5 text-[#F2761B]" />
@@ -45,7 +53,7 @@ export function Footer() {
                 className="inline-flex items-center gap-1.5 transition-colors hover:text-[#F4F7FF]"
               >
                 <Trophy className="h-3.5 w-3.5 text-[#FFB27A]" />
-                Season Leaderboard
+                Leaderboard
               </Link>
             </li>
             <li>
@@ -54,33 +62,19 @@ export function Footer() {
                 className="inline-flex items-center gap-1.5 transition-colors hover:text-[#F4F7FF]"
               >
                 <Layers className="h-3.5 w-3.5 text-[#8FB0FF]" />
-                Editions Archive
-              </Link>
-            </li>
-            <li>
-              <Link
-                href="/tour"
-                className="inline-flex items-center gap-1.5 transition-colors hover:text-[#F4F7FF]"
-              >
-                <Compass className="h-3.5 w-3.5 text-[#5D87FF]" />
-                How DTI Works (Tour)
+                Archive
               </Link>
             </li>
           </ul>
         </div>
 
-        <div className="space-y-3">
+        <div className="space-y-2">
           <div className="text-xs font-bold uppercase tracking-wider text-[#8FB0FF]">
-            Skor & Aturan
+            Poin Musim
           </div>
-          <p className="text-xs leading-relaxed text-[#AEB9D2]">
-            Placement points dihitung dari edisi berstatus selesai: Juara 1 (10),
-            Juara 2 (7), Juara 3 (5), Rank 4–6 (3), Partisipan (1).
+          <p className="font-mono text-xs text-[#AEB9D2]">
+            1st +10 · 2nd +7 · 3rd +5 · Top 6 +3 · Submit +1
           </p>
-          <div className="inline-flex items-center gap-1.5 text-[11px] text-[#AEB9D2]/80">
-            <Shield className="h-3.5 w-3.5 text-[#5D87FF]" />
-            Original lossless files preserved
-          </div>
         </div>
       </div>
     </footer>

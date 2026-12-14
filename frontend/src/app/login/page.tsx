@@ -24,7 +24,7 @@ export default function LoginPage() {
       if (!user.is_verified) {
         router.push("/verify-email");
       } else {
-        router.push("/");
+        router.push("/active");
       }
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Gagal masuk ke akun.");

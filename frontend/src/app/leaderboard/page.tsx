@@ -8,7 +8,6 @@ import {
   Flame,
   Loader2,
   Medal,
-  Sparkles,
   Trophy,
 } from "lucide-react";
 import { Avatar } from "@/components/Avatar";
@@ -127,17 +126,12 @@ export default function LeaderboardPage() {
       {/* Header */}
       <section className="cosmos-starfield space-y-5 border-b border-white/[0.08] pb-8">
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-          <div className="space-y-2.5">
-            <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#FFB27A]">
-              <Trophy className="h-3.5 w-3.5" />
-              Season Standings · Divisi Gambar Inari
-            </div>
+          <div className="space-y-2">
             <h1 className="text-3xl font-bold tracking-[-0.03em] text-[#F4F7FF] sm:text-5xl">
               Season Leaderboard
             </h1>
-            <p className="max-w-2xl text-sm leading-relaxed text-[#AEB9D2] sm:text-base">
-              Akumulasi placement points dan partisipasi dari seluruh edisi Draw
-              to Impress yang telah selesai.
+            <p className="max-w-xl text-sm text-[#AEB9D2] sm:text-base">
+              Akumulasi placement points dan partisipasi dari edisi DTI yang selesai.
             </p>
           </div>
 
@@ -253,23 +247,22 @@ export default function LeaderboardPage() {
         </div>
       ) : entries.length === 0 ? (
         <div className="fansky-rail bg-[#0D1326]/55 px-6 py-16 text-center">
-          <Sparkles className="mx-auto h-8 w-8 text-[#8FB0FF]" />
+          <Trophy className="mx-auto h-8 w-8 text-[#8FB0FF]" />
           <h2 className="mt-4 text-lg font-bold text-[#F4F7FF]">
             Belum Ada Edisi Selesai
           </h2>
-          <p className="mx-auto mt-1.5 max-w-md text-sm text-[#AEB9D2]">
-            Leaderboard mulai terisi otomatis begitu edisi pertama Draw to
-            Impress menyelesaikan masa voting.
+          <p className="mx-auto mt-1.5 max-w-sm text-sm text-[#AEB9D2]">
+            Klasemen otomatis terisi setelah edisi pertama selesai voting.
           </p>
           <div className="mt-6 flex justify-center gap-3">
             <Link
-              href="/"
+              href="/active"
               className="rounded-[17.5px] bg-[#F2761B] px-6 py-2.5 text-sm font-semibold text-[#070B18] transition-colors hover:bg-[#ff852d]"
             >
-              Ke Active Edition
+              Active Edition
             </Link>
             <Link
-              href="/tour"
+              href="/"
               className="rounded-[17.5px] border border-white/25 px-5 py-2.5 text-sm font-semibold text-[#F4F7FF] hover:border-[#8FB0FF]/60"
             >
               Lihat Tour

@@ -6,7 +6,6 @@ import {
   ArrowUpRight,
   Calendar,
   Download,
-  Layers,
   Loader2,
   Lock,
 } from "lucide-react";
@@ -69,17 +68,12 @@ export default function ArchivePage() {
 
   return (
     <div className="mx-auto max-w-6xl space-y-8 px-4 py-12 sm:px-6">
-      <div className="cosmos-starfield space-y-2.5 border-b border-white/[0.08] pb-8">
-        <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#8FB0FF]">
-          <Layers className="h-3.5 w-3.5" />
-          Divisi Gambar · UKM Inari IPB
-        </div>
+      <div className="cosmos-starfield space-y-2 border-b border-white/[0.08] pb-8">
         <h1 className="text-3xl font-bold tracking-[-0.03em] text-[#F4F7FF] sm:text-4xl">
-          DTI Editions Archive
+          Editions Archive
         </h1>
-        <p className="max-w-2xl text-sm leading-relaxed text-[#AEB9D2] sm:text-base">
-          Jelajahi seluruh edisi Draw to Impress, prompt terdahulu, Hall of Fame,
-          dan unduh arsip karya peserta per edisi.
+        <p className="max-w-xl text-sm text-[#AEB9D2] sm:text-base">
+          Riwayat edisi DTI, Hall of Fame, dan arsip ZIP karya per edisi.
         </p>
       </div>
 

@@ -95,8 +95,8 @@ function VerifyEmailContent() {
                 "Akun kamu sudah aktif. Kamu bisa langsung submit karya atau ikut voting."}
             </p>
             <Link
-              href="/"
-              className="inline-flex w-full items-center justify-center rounded-xl bg-[#F3F4F6] px-4 py-2.5 text-sm font-semibold text-[#0E1015] hover:bg-white"
+              href="/active"
+              className="inline-flex w-full items-center justify-center rounded-xl bg-[#F2761B] px-4 py-2.5 text-sm font-semibold text-[#070B18] hover:bg-[#ff852d]"
             >
               Masuk ke Active Edition
             </Link>
