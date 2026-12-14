@@ -57,6 +57,48 @@ export interface DtiEdition {
   updated_at: string | null;
 }
 
+export interface LeaderboardArtistSummary {
+  id: number;
+  name: string;
+  avatar_url: string | null;
+}
+
+export interface LeaderboardEntry {
+  rank: number | null;
+  user: LeaderboardArtistSummary;
+  season_points: number;
+  editions_participated: number;
+  total_vote_points: number;
+  best_rank: number | null;
+  podiums: {
+    first: number;
+    second: number;
+    third: number;
+    honorable_mention: number;
+  };
+  tiers: {
+    netherite: number;
+    diamond: number;
+    gold: number;
+  };
+}
+
+export interface LeaderboardResponse {
+  entries: LeaderboardEntry[];
+  my_standing: LeaderboardEntry | null;
+  meta: {
+    completed_editions_count: number;
+    total_artists_count: number;
+    scoring_rules: {
+      first: number;
+      second: number;
+      third: number;
+      honorable_mention: number;
+      participant: number;
+    };
+  };
+}
+
 export interface SubmissionAuthor {
   id: number | null;
   name: string;
@@ -150,4 +192,46 @@ export interface BlacklistedUserEntry {
   };
   created_at: string | null;
   updated_at: string | null;
+}
+
+export interface LeaderboardArtistSummary {
+  id: number;
+  name: string;
+  avatar_url: string | null;
+}
+
+export interface LeaderboardEntry {
+  rank: number | null;
+  user: LeaderboardArtistSummary;
+  season_points: number;
+  editions_participated: number;
+  total_vote_points: number;
+  best_rank: number | null;
+  podiums: {
+    first: number;
+    second: number;
+    third: number;
+    honorable_mention: number;
+  };
+  tiers: {
+    netherite: number;
+    diamond: number;
+    gold: number;
+  };
+}
+
+export interface LeaderboardResponse {
+  entries: LeaderboardEntry[];
+  my_standing: LeaderboardEntry | null;
+  meta: {
+    completed_editions_count: number;
+    total_artists_count: number;
+    scoring_rules: {
+      first: number;
+      second: number;
+      third: number;
+      honorable_mention: number;
+      participant: number;
+    };
+  };
 }

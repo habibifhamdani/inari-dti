@@ -30,14 +30,14 @@ export function Avatar({ src, name, size = "sm" }: AvatarProps) {
       <img
         src={src}
         alt={name}
-        className={`${sizeClass} shrink-0 rounded-full border border-white/15 bg-[#0E1015] object-cover`}
+        className={`${sizeClass} shrink-0 rounded-full border border-white/15 bg-[#070B18] object-cover`}
       />
     );
   }
 
   return (
     <div
-      className={`${sizeClass} flex shrink-0 items-center justify-center rounded-full border border-white/12 bg-[#1C202B] font-mono font-bold text-[#F3F4F6]`}
+      className={`${sizeClass} flex shrink-0 items-center justify-center rounded-full border border-[#8FB0FF]/25 bg-[#131B36] font-mono font-bold text-[#F4F7FF]`}
     >
       {getInitials(name)}
     </div>

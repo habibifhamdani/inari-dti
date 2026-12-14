@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\Admin\UserController as AdminUserController;
 use App\Http\Controllers\Api\Admin\WhitelistedEmailController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\EditionController;
+use App\Http\Controllers\Api\LeaderboardController;
 use App\Http\Controllers\Api\MediaController;
 use App\Http\Controllers\Api\ProfileController;
 use App\Http\Controllers\Api\SubmissionController;
@@ -43,6 +44,7 @@ Route::middleware(['auth:sanctum', 'not.banned'])->group(function () {
 });
 
 Route::middleware(['dti.transitions', 'sanctum.optional'])->group(function () {
+    Route::get('/leaderboard', [LeaderboardController::class, 'index']);
     Route::get('/editions', [EditionController::class, 'index']);
     Route::get('/editions/active', [EditionController::class, 'active']);
     Route::get('/editions/{slug}', [EditionController::class, 'show']);

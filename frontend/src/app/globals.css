@@ -1,13 +1,18 @@
 @import "tailwindcss";
 
 :root {
-  --bg-canvas: #0E1015;
-  --bg-surface: #161922;
-  --bg-surface-elevated: #1C202B;
-  --border-subtle: rgba(255, 255, 255, 0.08);
-  --border-strong: rgba(255, 255, 255, 0.16);
-  --text-primary: #F3F4F6;
-  --text-muted: #9CA3AF;
+  --bg-canvas: #070B18;
+  --bg-header: #080A12;
+  --bg-surface: #0D1326;
+  --bg-surface-elevated: #131B36;
+  --border-subtle: rgba(174, 185, 210, 0.12);
+  --border-strong: rgba(143, 176, 255, 0.28);
+  --text-primary: #F4F7FF;
+  --text-muted: #AEB9D2;
+  --accent-orange: #F2761B;
+  --accent-amber: #FFB27A;
+  --accent-blue: #5D87FF;
+  --accent-sky: #8FB0FF;
 }
 
 @theme inline {
@@ -22,31 +27,80 @@
 
 html {
   color-scheme: dark;
-  background-color: #0E1015;
+  background-color: #070B18;
+  scroll-behavior: smooth;
 }
 
 body {
-  background-color: #0E1015;
-  color: #F3F4F6;
+  background-color: #070B18;
+  color: #F4F7FF;
   font-family: var(--font-sans);
   overflow-x: hidden;
+  background-image:
+    radial-gradient(ellipse 68% 45% at 15% -5%, rgba(93, 135, 255, 0.13), transparent 70%),
+    radial-gradient(ellipse 55% 40% at 88% 8%, rgba(242, 118, 27, 0.08), transparent 70%);
 }
 
-/* Subtle dark atelier scrollbar */
+/* Pure CSS multi-layered twinkling starfield inspired by celestial galleries */
+.cosmos-starfield {
+  background-image:
+    radial-gradient(1.2px 1.2px at 12% 18%, rgba(244, 247, 255, 0.72) 50%, transparent 100%),
+    radial-gradient(1px 1px at 28% 72%, rgba(207, 224, 255, 0.55) 50%, transparent 100%),
+    radial-gradient(1.4px 1.4px at 44% 26%, rgba(255, 226, 200, 0.65) 50%, transparent 100%),
+    radial-gradient(0.9px 0.9px at 61% 84%, rgba(244, 247, 255, 0.5) 50%, transparent 100%),
+    radial-gradient(1.3px 1.3px at 76% 32%, rgba(207, 224, 255, 0.7) 50%, transparent 100%),
+    radial-gradient(1px 1px at 89% 64%, rgba(255, 226, 200, 0.55) 50%, transparent 100%),
+    radial-gradient(1.1px 1.1px at 18% 48%, rgba(143, 176, 255, 0.45) 50%, transparent 100%),
+    radial-gradient(0.8px 0.8px at 54% 58%, rgba(244, 247, 255, 0.42) 50%, transparent 100%),
+    radial-gradient(1.2px 1.2px at 93% 14%, rgba(244, 247, 255, 0.62) 50%, transparent 100%);
+  background-size: 460px 420px;
+}
+
+/* Signature frameless curved-left-rail block */
+.fansky-rail {
+  border-left: 2px solid rgba(174, 185, 210, 0.16);
+  border-top-left-radius: 7px;
+  border-bottom-left-radius: 7px;
+  transition: border-color 180ms ease, background-color 180ms ease;
+}
+
+.fansky-rail:hover,
+.fansky-rail[data-active="true"] {
+  border-left-color: #8FB0FF;
+}
+
+.fansky-rail-warm[data-active="true"] {
+  border-left-color: #F2761B;
+}
+
+@keyframes cosmos-spin-slow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.cosmos-spin-slow {
+  animation: cosmos-spin-slow 48s linear infinite;
+}
+
+/* Subtle midnight scrollbar */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #0E1015;
+  background: #070B18;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.14);
+  background: rgba(143, 176, 255, 0.2);
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.25);
+  background: rgba(143, 176, 255, 0.36);
 }

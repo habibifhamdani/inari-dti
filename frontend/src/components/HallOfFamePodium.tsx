@@ -21,23 +21,23 @@ const PODIUM_STYLES: Record<
 > = {
   1: {
     label: "1st Place · Gold",
-    borderClass: "border-[#FACC15]/50 shadow-[0_0_32px_rgba(250,204,21,0.12)]",
-    badgeClass: "border-[#FACC15]/60 bg-[#FACC15]/15 text-[#FEF08A]",
-    accentHex: "#FACC15",
+    borderClass: "border-[#F2761B]/60 shadow-[0_0_40px_rgba(242,118,27,0.16)]",
+    badgeClass: "border-[#F2761B]/60 bg-[#F2761B]/18 text-[#FFB27A]",
+    accentHex: "#F2761B",
     orderClass: "lg:order-2 lg:-mt-4",
   },
   2: {
     label: "2nd Place · Silver",
-    borderClass: "border-[#E5E7EB]/40",
-    badgeClass: "border-[#E5E7EB]/50 bg-[#E5E7EB]/10 text-[#F3F4F6]",
-    accentHex: "#E5E7EB",
+    borderClass: "border-[#8FB0FF]/45 shadow-[0_0_32px_rgba(93,135,255,0.12)]",
+    badgeClass: "border-[#8FB0FF]/50 bg-[#5D87FF]/15 text-[#F4F7FF]",
+    accentHex: "#8FB0FF",
     orderClass: "lg:order-1",
   },
   3: {
     label: "3rd Place · Bronze",
-    borderClass: "border-[#EA580C]/45",
-    badgeClass: "border-[#EA580C]/55 bg-[#EA580C]/15 text-[#FED7AA]",
-    accentHex: "#EA580C",
+    borderClass: "border-[#FFB27A]/40",
+    badgeClass: "border-[#FFB27A]/45 bg-[#FFB27A]/12 text-[#FFB27A]",
+    accentHex: "#FFB27A",
     orderClass: "lg:order-3",
   },
 };
@@ -102,12 +102,12 @@ export function HallOfFamePodium({
             return (
               <article
                 key={entry.submission_id}
-                className={`overflow-hidden rounded-2xl border bg-[#161922] transition-transform hover:-translate-y-0.5 ${style.borderClass} ${style.orderClass}`}
+                className={`overflow-hidden rounded-2xl border bg-[#0D1326] transition-transform hover:-translate-y-0.5 ${style.borderClass} ${style.orderClass}`}
               >
                 <button
                   type="button"
                   onClick={() => onInspectSubmission(entry.submission_id)}
-                  className="block w-full cursor-zoom-in bg-[#0E1015]"
+                  className="block w-full cursor-zoom-in bg-[#070B18]"
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img

@@ -26,11 +26,11 @@ export function MasonryGallery({
 }: MasonryGalleryProps) {
   if (submissions.length === 0) {
     return (
-      <div className="rounded-2xl border border-white/[0.08] bg-[#161922] px-6 py-16 text-center">
-        <p className="text-base font-medium text-[#F3F4F6]">
+      <div className="fansky-rail bg-[#0D1326]/55 px-6 py-16 text-center">
+        <p className="text-base font-semibold text-[#F4F7FF]">
           Belum ada karya yang masuk pada edisi ini.
         </p>
-        <p className="mt-1 text-sm text-[#9CA3AF]">
+        <p className="mt-1 text-sm text-[#AEB9D2]">
           Jadilah kontributor pertama yang mengirimkan ilustrasi terbaikmu.
         </p>
       </div>
@@ -60,17 +60,17 @@ export function MasonryGallery({
           <article
             key={submission.id}
             style={tierConfig ? { boxShadow: tierConfig.glowStyle } : undefined}
-            className={`group relative break-inside-avoid overflow-hidden rounded-2xl border bg-[#161922] transition-all duration-200 ${
+            className={`group relative break-inside-avoid overflow-hidden rounded-2xl border bg-[#0D1326] transition-all duration-200 ${
               tierConfig
                 ? tierConfig.slotRingClass
-                : "border-white/[0.08] hover:border-white/20"
+                : "border-white/10 hover:border-[#8FB0FF]/40"
             }`}
           >
             {/* Aspect-preserving image preview */}
             <button
               type="button"
               onClick={() => onOpenLightbox(index)}
-              className="relative block w-full cursor-zoom-in overflow-hidden bg-[#0E1015] text-left"
+              className="relative block w-full cursor-zoom-in overflow-hidden bg-[#070B18] text-left"
               style={aspectStyle}
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}

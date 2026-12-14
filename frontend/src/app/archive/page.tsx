@@ -68,38 +68,38 @@ export default function ArchivePage() {
   };
 
   return (
-    <div className="mx-auto max-w-6xl space-y-6 px-4 py-10 sm:px-6">
-      <div className="space-y-2">
-        <div className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-widest text-[#9CA3AF]">
+    <div className="mx-auto max-w-6xl space-y-8 px-4 py-12 sm:px-6">
+      <div className="cosmos-starfield space-y-2.5 border-b border-white/[0.08] pb-8">
+        <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#8FB0FF]">
           <Layers className="h-3.5 w-3.5" />
           Divisi Gambar · UKM Inari IPB
         </div>
-        <h1 className="text-3xl font-extrabold tracking-tight text-[#F3F4F6]">
+        <h1 className="text-3xl font-bold tracking-[-0.03em] text-[#F4F7FF] sm:text-4xl">
           DTI Editions Archive
         </h1>
-        <p className="text-sm text-[#9CA3AF]">
+        <p className="max-w-2xl text-sm leading-relaxed text-[#AEB9D2] sm:text-base">
           Jelajahi seluruh edisi Draw to Impress, prompt terdahulu, Hall of Fame,
           dan unduh arsip karya peserta per edisi.
         </p>
       </div>
 
       {error && (
-        <div className="rounded-2xl border border-rose-400/25 bg-rose-500/10 p-4 text-sm text-rose-200">
+        <div className="rounded-xl border border-rose-400/25 bg-rose-500/10 p-4 text-sm text-rose-200">
           {error}
         </div>
       )}
 
       {loading ? (
-        <div className="flex items-center gap-2.5 py-12 text-sm text-[#9CA3AF]">
-          <Loader2 className="h-4 w-4 animate-spin" />
+        <div className="flex items-center gap-2.5 py-12 text-sm text-[#AEB9D2]">
+          <Loader2 className="h-4 w-4 animate-spin text-[#8FB0FF]" />
           Memuat arsip edisi...
         </div>
       ) : editions.length === 0 ? (
-        <div className="rounded-2xl border border-white/[0.08] bg-[#161922] p-10 text-center text-sm text-[#9CA3AF]">
+        <div className="fansky-rail bg-[#0D1326]/55 p-10 text-center text-sm text-[#AEB9D2]">
           Belum ada edisi DTI yang dipublikasikan.
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
           {editions.map((edition) => {
             const isLocked = Boolean(edition.submissions_locked);
             const canDownloadAll =
@@ -108,7 +108,7 @@ export default function ArchivePage() {
             return (
               <div
                 key={edition.id}
-                className="flex flex-col justify-between rounded-2xl border border-white/[0.08] bg-[#161922] p-6 transition-colors hover:border-white/20"
+                className="fansky-rail flex flex-col justify-between bg-[#0D1326]/50 p-6 transition-colors hover:bg-[#0D1326]/85"
               >
                 <Link
                   href={`/editions/${edition.slug}`}
@@ -116,21 +116,21 @@ export default function ArchivePage() {
                 >
                   <div className="flex items-center justify-between gap-2">
                     <StatusBadge status={edition.status} />
-                    <ArrowUpRight className="h-4 w-4 text-[#9CA3AF] transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-[#F3F4F6]" />
+                    <ArrowUpRight className="h-4 w-4 text-[#AEB9D2] transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-[#8FB0FF]" />
                   </div>
 
-                  <h2 className="text-lg font-bold text-[#F3F4F6] group-hover:underline">
+                  <h2 className="text-xl font-bold tracking-[-0.02em] text-[#F4F7FF] group-hover:text-[#8FB0FF]">
                     {edition.title}
                   </h2>
-                  <p className="line-clamp-3 text-sm leading-relaxed text-[#9CA3AF]">
+                  <p className="line-clamp-3 text-sm leading-relaxed text-[#AEB9D2]">
                     {edition.prompt}
                   </p>
                 </Link>
 
                 <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.06] pt-4">
-                  <div className="flex flex-wrap items-center gap-3 font-mono text-xs text-[#9CA3AF]">
+                  <div className="flex flex-wrap items-center gap-3 font-mono text-xs text-[#AEB9D2]">
                     <span className="inline-flex items-center gap-1.5">
-                      <Calendar className="h-3.5 w-3.5" />
+                      <Calendar className="h-3.5 w-3.5 text-[#8FB0FF]" />
                       {new Date(edition.voting_deadline).toLocaleDateString(
                         "id-ID",
                         {
@@ -148,17 +148,17 @@ export default function ArchivePage() {
                       type="button"
                       disabled={downloadingId === edition.id}
                       onClick={() => void handleDownloadAll(edition)}
-                      className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-[#0E1015] px-3 py-1.5 text-xs font-semibold text-[#F3F4F6] transition-colors hover:border-white/30 disabled:opacity-50"
+                      className="inline-flex items-center gap-1.5 rounded-[17.5px] border border-white/15 bg-[#070B18] px-3.5 py-1.5 text-xs font-semibold text-[#F4F7FF] transition-colors hover:border-[#8FB0FF]/50 disabled:opacity-50"
                     >
                       {downloadingId === edition.id ? (
                         <Loader2 className="h-3.5 w-3.5 animate-spin" />
                       ) : (
-                        <Download className="h-3.5 w-3.5" />
+                        <Download className="h-3.5 w-3.5 text-[#8FB0FF]" />
                       )}
                       Download All (.zip)
                     </button>
                   ) : isLocked && edition.visible_submissions_count > 0 ? (
-                    <span className="inline-flex items-center gap-1 font-mono text-[11px] text-[#9CA3AF]">
+                    <span className="inline-flex items-center gap-1 font-mono text-[11px] text-[#AEB9D2]">
                       <Lock className="h-3 w-3" />
                       Locked until deadline
                     </span>

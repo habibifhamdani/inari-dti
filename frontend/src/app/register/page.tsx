@@ -42,26 +42,26 @@ export default function RegisterPage() {
   };
 
   return (
-    <div className="mx-auto flex min-h-[calc(100vh-5rem)] max-w-md items-center px-4 py-12">
-      <div className="w-full rounded-3xl border border-white/[0.08] bg-[#161922] p-7 shadow-2xl">
+    <div className="cosmos-starfield mx-auto flex min-h-[calc(100vh-5rem)] max-w-md items-center px-4 py-12">
+      <div className="w-full rounded-3xl border border-white/12 bg-[#0D1326]/90 p-7 backdrop-blur-md">
         <div className="space-y-1.5">
-          <div className="font-mono text-xs uppercase tracking-widest text-[#9CA3AF]">
+          <div className="text-xs font-bold uppercase tracking-wider text-[#8FB0FF]">
             Divisi Gambar · UKM Inari IPB
           </div>
-          <h1 className="text-2xl font-extrabold text-[#F3F4F6]">
+          <h1 className="text-2xl font-bold tracking-[-0.02em] text-[#F4F7FF]">
             Create Artist Account
           </h1>
-          <p className="text-sm text-[#9CA3AF]">
+          <p className="text-sm text-[#AEB9D2]">
             Akses eksklusif untuk anggota aktif & alumni Divisi Gambar.
           </p>
         </div>
 
-        <div className="mt-4 flex items-start gap-2.5 rounded-xl border border-white/[0.08] bg-[#0E1015]/75 p-3 text-xs text-[#9CA3AF]">
-          <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#F3F4F6]" />
+        <div className="fansky-rail mt-4 flex items-start gap-2.5 bg-[#070B18]/75 p-3 text-xs text-[#AEB9D2]" data-active="true">
+          <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#8FB0FF]" />
           <span>
             Gunakan email resmi IPB (
-            <code className="font-mono text-[#F3F4F6]">@apps.ipb.ac.id</code> /{" "}
-            <code className="font-mono text-[#F3F4F6]">@ipb.ac.id</code>) atau
+            <code className="font-mono text-[#F4F7FF]">@apps.ipb.ac.id</code> /{" "}
+            <code className="font-mono text-[#F4F7FF]">@ipb.ac.id</code>) atau
             email yang sudah di-whitelist oleh Kadiv GA.
           </span>
         </div>

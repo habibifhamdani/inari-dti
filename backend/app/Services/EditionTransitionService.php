@@ -69,6 +69,7 @@ class EditionTransitionService
 
             if ($edition->isDirty()) {
                 $edition->save();
+                LeaderboardService::clearCache();
             }
 
             return $edition;

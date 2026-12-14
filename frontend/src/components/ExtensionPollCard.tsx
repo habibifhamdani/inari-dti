@@ -47,19 +47,19 @@ export function ExtensionPollCard({
   };
 
   return (
-    <section className="rounded-2xl border border-amber-400/25 bg-[#161922] p-6">
+    <section className="fansky-rail bg-[#0D1326]/70 p-6" data-active="true">
       <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
         <div className="max-w-2xl space-y-2">
-          <div className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-amber-300">
+          <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#FFB27A]">
             <Vote className="h-4 w-4" />
             Deadline Extension Poll · Submissions &lt; 5 ({edition.visible_submissions_count} karya)
           </div>
-          <h3 className="text-lg font-bold text-[#F3F4F6]">
+          <h3 className="text-lg font-bold text-[#F4F7FF]">
             Perpanjang Deadline Pengumpulan +3 Hari?
           </h3>
-          <p className="text-sm text-[#9CA3AF]">
+          <p className="text-sm text-[#AEB9D2]">
             Jumlah karya yang masuk belum mencapai minimal 5 karya. Jika suara{" "}
-            <span className="text-[#F3F4F6]">Setuju Perpanjang</span> lebih banyak saat
+            <span className="text-[#F4F7FF]">Setuju Perpanjang</span> lebih banyak saat
             polling berakhir, deadline submission akan diperpanjang 3 hari. Jika tidak,
             edisi langsung masuk tahap voting.
           </p>
@@ -70,10 +70,10 @@ export function ExtensionPollCard({
             type="button"
             disabled={!isVerifiedUser || submitting}
             onClick={() => void castVote(true)}
-            className={`inline-flex items-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-semibold transition-all disabled:cursor-not-allowed disabled:opacity-45 ${
+            className={`inline-flex items-center gap-2 rounded-[17.5px] border px-4 py-2.5 text-sm font-semibold transition-all disabled:cursor-not-allowed disabled:opacity-45 ${
               poll.user_vote === true
                 ? "border-emerald-400/60 bg-emerald-500/20 text-emerald-200"
-                : "border-white/15 bg-[#0E1015] text-[#F3F4F6] hover:border-white/30"
+                : "border-white/15 bg-[#070B18] text-[#F4F7FF] hover:border-[#8FB0FF]/50"
             }`}
           >
             {submitting ? (
@@ -88,10 +88,10 @@ export function ExtensionPollCard({
             type="button"
             disabled={!isVerifiedUser || submitting}
             onClick={() => void castVote(false)}
-            className={`inline-flex items-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-semibold transition-all disabled:cursor-not-allowed disabled:opacity-45 ${
+            className={`inline-flex items-center gap-2 rounded-[17.5px] border px-4 py-2.5 text-sm font-semibold transition-all disabled:cursor-not-allowed disabled:opacity-45 ${
               poll.user_vote === false
                 ? "border-rose-400/60 bg-rose-500/20 text-rose-200"
-                : "border-white/15 bg-[#0E1015] text-[#F3F4F6] hover:border-white/30"
+                : "border-white/15 bg-[#070B18] text-[#F4F7FF] hover:border-[#8FB0FF]/50"
             }`}
           >
             <X className="h-4 w-4" />

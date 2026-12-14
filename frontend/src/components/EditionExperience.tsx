@@ -5,11 +5,13 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   AlertTriangle,
   CheckCircle2,
+  Compass,
   ImageIcon,
   Info,
   Loader2,
   Lock,
   RefreshCw,
+  Sparkles,
   Upload,
 } from "lucide-react";
 import { ArtworkLightbox } from "@/components/ArtworkLightbox";
@@ -245,26 +247,36 @@ export function EditionExperience({ slug }: EditionExperienceProps) {
 
   if (!data?.edition) {
     return (
-      <div className="mx-auto max-w-3xl px-4 py-20 text-center">
-        <div className="rounded-2xl border border-white/[0.08] bg-[#161922] p-10">
-          <h1 className="text-2xl font-bold text-[#F3F4F6]">
+      <div className="cosmos-starfield mx-auto max-w-4xl px-4 py-24 text-center sm:px-6">
+        <div className="mx-auto max-w-xl space-y-5">
+          <div className="inline-flex items-center gap-2 rounded-full border border-[#8FB0FF]/30 bg-[#5D87FF]/10 px-3.5 py-1 text-xs font-semibold text-[#8FB0FF]">
+            <Sparkles className="h-3.5 w-3.5 text-[#FFB27A]" />
+            Divisi Gambar · UKM Inari IPB
+          </div>
+          <h1 className="text-3xl font-bold tracking-[-0.03em] text-[#F4F7FF] sm:text-4xl">
             Belum Ada Edisi DTI Aktif
           </h1>
-          <p className="mt-2 text-sm text-[#9CA3AF]">
-            Pantau terus pengumuman Divisi Gambar UKM Inari IPB, atau cek arsip edisi
-            sebelumnya.
+          <p className="text-sm leading-relaxed text-[#AEB9D2] sm:text-base">
+            Pantau terus pengumuman edisi berikutnya, intip Leaderboard musim,
+            atau pelajari alur Draw to Impress lewat tur interaktif.
           </p>
-          <div className="mt-6 flex justify-center gap-3">
+          <div className="flex flex-wrap justify-center gap-3 pt-2">
+            <Link
+              href="/tour"
+              className="rounded-[17.5px] bg-[#F4F7FF] px-6 py-2.5 text-sm font-semibold text-[#070B18] transition-colors hover:bg-white"
+            >
+              Take the Tour
+            </Link>
             <Link
               href="/archive"
-              className="rounded-xl border border-white/15 bg-[#0E1015] px-4 py-2.5 text-sm font-medium text-[#F3F4F6] hover:border-white/30"
+              className="rounded-[17.5px] border border-white/25 px-6 py-2.5 text-sm font-semibold text-[#F4F7FF] transition-colors hover:border-[#8FB0FF]/60"
             >
               Lihat Archive
             </Link>
             {isAdminRole(user) && (
               <Link
                 href="/admin"
-                className="rounded-xl bg-[#F3F4F6] px-4 py-2.5 text-sm font-semibold text-[#0E1015] hover:bg-white"
+                className="rounded-[17.5px] bg-[#F2761B] px-6 py-2.5 text-sm font-semibold text-[#070B18] transition-colors hover:bg-[#ff852d]"
               >
                 Buat Edisi Baru
               </Link>
@@ -366,22 +378,39 @@ export function EditionExperience({ slug }: EditionExperienceProps) {
         </div>
       )}
 
-      {/* Edition Hero Card */}
-      <section className="overflow-hidden rounded-3xl border border-white/[0.08] bg-[#161922] p-6 sm:p-8">
-        <div className="flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-between">
-          <div className="max-w-3xl space-y-4">
+      {!user && !slug && (
+        <div className="fansky-rail flex flex-col justify-between gap-3 bg-[#0D1326]/55 px-5 py-3.5 sm:flex-row sm:items-center">
+          <div className="flex items-center gap-3 text-sm text-[#AEB9D2]">
+            <Compass className="h-4 w-4 shrink-0 text-[#FFB27A]" />
+            <span>
+              Baru pertama ikut <strong className="text-[#F4F7FF]">Draw to Impress</strong>? Ikuti panduan konstelasi 5 tahap kami sebelum mulai berkarya.
+            </span>
+          </div>
+          <Link
+            href="/tour"
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[#8FB0FF]/40 bg-[#5D87FF]/12 px-4 py-1.5 text-xs font-semibold text-[#F4F7FF] transition-colors hover:bg-[#5D87FF]/25"
+          >
+            Take the Tour
+          </Link>
+        </div>
+      )}
+
+      {/* Open Editorial Cosmos Hero */}
+      <section className="cosmos-starfield relative overflow-hidden border-b border-white/[0.08] pb-10 pt-2">
+        <div className="flex flex-col gap-8 lg:flex-row lg:items-start lg:justify-between">
+          <div className="max-w-3xl space-y-5">
             <div className="flex flex-wrap items-center gap-3">
               <StatusBadge status={edition.status} />
-              <span className="font-mono text-xs text-[#9CA3AF]">
+              <span className="font-mono text-xs text-[#AEB9D2]">
                 /{edition.slug} · {edition.visible_submissions_count} Karya
               </span>
             </div>
 
-            <h1 className="text-2xl font-extrabold tracking-tight text-[#F3F4F6] sm:text-4xl">
+            <h1 className="text-3xl font-bold tracking-[-0.03em] text-[#F4F7FF] sm:text-5xl sm:leading-[1.08]">
               {edition.title}
             </h1>
 
-            <p className="whitespace-pre-line text-sm leading-relaxed text-[#9CA3AF] sm:text-base">
+            <p className="fansky-rail pl-4 whitespace-pre-line text-sm leading-relaxed text-[#AEB9D2] sm:text-base">
               {edition.prompt}
             </p>
 
@@ -402,7 +431,7 @@ export function EditionExperience({ slug }: EditionExperienceProps) {
                       type="button"
                       disabled={isUploadBlocked}
                       onClick={() => setShowSubmitModal(true)}
-                      className="inline-flex items-center gap-2 rounded-xl bg-[#F3F4F6] px-5 py-3 text-sm font-semibold text-[#0E1015] transition-colors hover:bg-white disabled:cursor-not-allowed disabled:opacity-40"
+                      className="inline-flex items-center gap-2 rounded-[17.5px] bg-[#F2761B] px-6 py-3 text-sm font-semibold text-[#070B18] transition-colors hover:bg-[#ff852d] disabled:cursor-not-allowed disabled:opacity-40"
                     >
                       <Upload className="h-4 w-4" />
                       {mySubmission ? "Overwrite Karyaku" : "Submit Karya"}
@@ -410,7 +439,7 @@ export function EditionExperience({ slug }: EditionExperienceProps) {
                   ) : !user ? (
                     <Link
                       href="/login"
-                      className="inline-flex items-center gap-2 rounded-xl bg-[#F3F4F6] px-5 py-3 text-sm font-semibold text-[#0E1015] transition-colors hover:bg-white"
+                      className="inline-flex items-center gap-2 rounded-[17.5px] bg-[#F2761B] px-6 py-3 text-sm font-semibold text-[#070B18] transition-colors hover:bg-[#ff852d]"
                     >
                       Sign In untuk Submit
                     </Link>
@@ -421,65 +450,73 @@ export function EditionExperience({ slug }: EditionExperienceProps) {
               {edition.status === "voting_open" && !user && (
                 <Link
                   href="/login"
-                  className="inline-flex items-center gap-2 rounded-xl bg-[#F3F4F6] px-5 py-3 text-sm font-semibold text-[#0E1015] transition-colors hover:bg-white"
+                  className="inline-flex items-center gap-2 rounded-[17.5px] bg-[#5D87FF] px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#7196ff]"
                 >
                   Sign In untuk Voting
                 </Link>
               )}
+
+              <Link
+                href="/tour"
+                className="inline-flex items-center gap-2 rounded-[17.5px] border border-white/25 px-5 py-3 text-sm font-semibold text-[#F4F7FF] transition-colors hover:border-[#8FB0FF]/60 hover:bg-[#5D87FF]/10"
+              >
+                <Compass className="h-4 w-4 text-[#8FB0FF]" />
+                Cara Ikut
+              </Link>
             </div>
           </div>
 
           {/* Optional Reference Image */}
           {edition.reference_image_url && (
-            <div className="w-full shrink-0 lg:w-72">
+            <div className="w-full shrink-0 lg:w-80">
               <button
                 type="button"
                 onClick={() => setShowReferenceModal(true)}
-                className="group relative block w-full overflow-hidden rounded-2xl border border-white/10 bg-[#0E1015] text-left"
+                className="group relative block w-full overflow-hidden rounded-2xl border border-white/12 bg-[#0D1326] text-left shadow-[0_0_50px_rgba(93,135,255,0.12)] transition-colors hover:border-[#8FB0FF]/45"
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={edition.reference_image_url}
                   alt="Reference Prompt"
-                  className="max-h-56 w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                  className="max-h-60 w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
                 />
-                <div className="flex items-center justify-between border-t border-white/[0.08] px-3 py-2 text-xs text-[#9CA3AF]">
-                  <span className="inline-flex items-center gap-1.5 font-mono">
+                <div className="flex items-center justify-between border-t border-white/[0.08] px-3.5 py-2.5 text-xs text-[#AEB9D2]">
+                  <span className="inline-flex items-center gap-1.5 font-medium text-[#8FB0FF]">
                     <ImageIcon className="h-3.5 w-3.5" />
                     Reference Visual
                   </span>
-                  <span className="text-[11px] text-[#F3F4F6]">Zoom</span>
+                  <span className="text-[11px] font-semibold text-[#F4F7FF]">Zoom</span>
                 </div>
               </button>
             </div>
           )}
         </div>
 
-        {/* Own submission banner */}
+        {/* Own submission strip */}
         {mySubmission && (
-          <div className="mt-6 flex flex-col justify-between gap-3 rounded-2xl border border-white/[0.08] bg-[#0E1015]/75 p-4 sm:flex-row sm:items-center">
+          <div className="fansky-rail fansky-rail-warm mt-8 flex flex-col justify-between gap-3 bg-[#0D1326]/75 p-4 sm:flex-row sm:items-center" data-active="true">
             <div className="flex min-w-0 flex-1 items-center gap-3.5">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={mySubmission.thumbnail_url}
                 alt="Your Submission"
-                className="h-14 w-14 shrink-0 rounded-xl border border-white/10 object-cover"
+                className="h-14 w-14 shrink-0 rounded-xl border border-white/15 object-cover"
               />
               <div className="min-w-0 flex-1">
-                <div className="flex flex-wrap items-center gap-2 text-sm font-semibold text-[#F3F4F6]">
+                <div className="flex flex-wrap items-center gap-2 text-sm font-semibold text-[#F4F7FF]">
                   <span>Karyamu sudah masuk</span>
                   {mySubmission.is_anonymous && (
-                    <span className="rounded border border-white/15 bg-white/5 px-2 py-0.5 font-mono text-[10px] text-[#9CA3AF]">
+                    <span className="rounded-full border border-[#8FB0FF]/30 bg-[#5D87FF]/12 px-2.5 py-0.5 text-[10px] font-semibold text-[#8FB0FF]">
                       Anonymous
                     </span>
                   )}
                   {mySubmission.is_hidden && (
-                    <span className="rounded border border-rose-400/30 bg-rose-500/10 px-2 py-0.5 font-mono text-[10px] text-rose-200">
+                    <span className="rounded-full border border-rose-400/30 bg-rose-500/10 px-2.5 py-0.5 text-[10px] text-rose-200">
                       Hidden by Moderator
                     </span>
                   )}
                 </div>
-                <p className="mt-0.5 truncate text-xs text-[#9CA3AF]">
+                <p className="mt-0.5 truncate text-xs text-[#AEB9D2]">
                   {mySubmission.caption || "Tanpa caption"}
                 </p>
               </div>
@@ -491,7 +528,7 @@ export function EditionExperience({ slug }: EditionExperienceProps) {
                 <button
                   type="button"
                   onClick={() => setShowSubmitModal(true)}
-                  className="shrink-0 rounded-xl border border-white/15 bg-[#161922] px-3.5 py-2 text-xs font-semibold text-[#F3F4F6] hover:border-white/30"
+                  className="shrink-0 rounded-[17.5px] border border-white/20 px-4 py-2 text-xs font-semibold text-[#F4F7FF] transition-colors hover:border-[#F2761B]/60 hover:text-[#FFB27A]"
                 >
                   Ganti / Edit Karya
                 </button>
@@ -511,10 +548,10 @@ export function EditionExperience({ slug }: EditionExperienceProps) {
 
       {/* Voting Instructions Banner */}
       {edition.status === "voting_open" && (
-        <section className="flex items-start gap-3 rounded-2xl border border-white/[0.08] bg-[#161922]/80 px-5 py-4 text-sm text-[#9CA3AF]">
-          <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#F3F4F6]" />
+        <section className="fansky-rail flex items-start gap-3 bg-[#0D1326]/65 px-5 py-4 text-sm text-[#AEB9D2]" data-active="true">
+          <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#8FB0FF]" />
           <div>
-            <span className="font-semibold text-[#F3F4F6]">
+            <span className="font-semibold text-[#F4F7FF]">
               Tiered Voting Dibuka:
             </span>{" "}
             Alokasikan antara <strong>1 hingga 5 tier</strong> (Netherite 5pt
@@ -560,17 +597,17 @@ export function EditionExperience({ slug }: EditionExperienceProps) {
         </div>
 
         {submissionsLocked ? (
-          <div className="rounded-2xl border border-white/[0.08] bg-[#161922] px-6 py-16 text-center">
-            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl border border-white/10 bg-[#0E1015] text-[#F3F4F6]">
+          <div className="fansky-rail bg-[#0D1326]/55 px-6 py-16 text-center">
+            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl border border-[#8FB0FF]/25 bg-[#5D87FF]/12 text-[#8FB0FF]">
               <Lock className="h-5 w-5" />
             </div>
-            <h3 className="mt-4 text-base font-bold text-[#F3F4F6]">
+            <h3 className="mt-4 text-base font-bold text-[#F4F7FF]">
               Galeri Karya Terkunci Selama Periode Pengumpulan
             </h3>
-            <p className="mx-auto mt-1.5 max-w-lg text-sm text-[#9CA3AF]">
+            <p className="mx-auto mt-1.5 max-w-lg text-sm text-[#AEB9D2]">
               Karya peserta ({edition.visible_submissions_count} karya masuk)
               baru dapat dilihat secara publik setelah tenggat submission{" "}
-              <span className="font-mono text-[#F3F4F6]">
+              <span className="font-mono text-[#F4F7FF]">
                 {new Date(edition.submission_deadline).toLocaleString("id-ID")}
               </span>{" "}
               berakhir, kecuali oleh Admin / Kadiv GA.

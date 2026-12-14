@@ -10,6 +10,7 @@ use App\Http\Resources\DtiEditionResource;
 use App\Models\DtiEdition;
 use App\Models\Submission;
 use App\Services\ImageStorageService;
+use App\Services\LeaderboardService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -110,6 +111,8 @@ class EditionController extends Controller
 
         $storage->deletePaths($paths);
 
+        LeaderboardService::clearCache();
+
         return response()->json([
             'message' => 'Edisi DTI beserta seluruh file terkait berhasil dihapus.',
         ]);
@@ -156,6 +159,8 @@ class EditionController extends Controller
             : ! $submission->is_hidden;
 
         $submission->update(['is_hidden' => $nextHidden]);
+
+        LeaderboardService::clearCache();
 
         return response()->json([
             'message' => $nextHidden ? 'Karya disembunyikan dari galeri.' : 'Karya ditampilkan kembali di galeri.',
@@ -245,6 +250,8 @@ class EditionController extends Controller
         }
 
         $edition->save();
+
+        LeaderboardService::clearCache();
 
         return response()->json([
             'message' => 'Status edisi berhasil diubah oleh Admin.',

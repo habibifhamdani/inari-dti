@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
+import { Footer } from "@/components/Footer";
 import { Navbar } from "@/components/Navbar";
 import { AuthProvider } from "@/context/AuthContext";
 import "./globals.css";
@@ -17,9 +18,9 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "INARI DTI",
+  title: "INARI DTI · Divisi Gambar UKM Inari IPB",
   description:
-    "Platform event ilustrasi bulanan & tiered voting Divisi Gambar (GA) UKM Inari IPB University.",
+    "Platform ilustrasi tematik Draw to Impress, tiered voting anonim, dan Season Leaderboard Divisi Gambar UKM Inari IPB University.",
 };
 
 export default function RootLayout({
@@ -32,10 +33,11 @@ export default function RootLayout({
       lang="id"
       className={`${jakartaSans.variable} ${jetbrainsMono.variable} h-full antialiased`}
     >
-      <body className="flex min-h-full flex-col bg-[#0E1015] text-[#F3F4F6]">
+      <body className="flex min-h-full flex-col bg-[#070B18] text-[#F4F7FF]">
         <AuthProvider>
           <Navbar />
           <main className="flex-1">{children}</main>
+          <Footer />
         </AuthProvider>
       </body>
     </html>

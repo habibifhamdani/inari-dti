@@ -6,6 +6,7 @@ use App\Enums\BlacklistLevel;
 use App\Http\Controllers\Controller;
 use App\Models\BlacklistedUser;
 use App\Models\User;
+use App\Services\LeaderboardService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -66,6 +67,8 @@ class BlacklistController extends Controller
 
         $entry->load(['user:id,name,email,role,avatar_url', 'blacklistedBy:id,name']);
 
+        LeaderboardService::clearCache();
+
         return response()->json([
             'message' => "{$target->name} berhasil ditambahkan ke blacklist ({$level->label()}).",
             'blacklisted_user' => $this->transformEntry($entry),
@@ -76,6 +79,8 @@ class BlacklistController extends Controller
     {
         $name = $blacklistedUser->user?->name ?? 'User';
         $blacklistedUser->delete();
+
+        LeaderboardService::clearCache();
 
         return response()->json([
             'message' => "Sanksi blacklist untuk {$name} telah dicabut.",

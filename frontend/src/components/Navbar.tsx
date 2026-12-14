@@ -2,7 +2,14 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { AlertTriangle, Archive, LogOut, Shield } from "lucide-react";
+import {
+  AlertTriangle,
+  Archive,
+  Compass,
+  LogOut,
+  Shield,
+  Trophy,
+} from "lucide-react";
 import { Avatar } from "@/components/Avatar";
 import { useAuth } from "@/context/AuthContext";
 import { isAdminRole } from "@/lib/api";
@@ -13,18 +20,18 @@ export function Navbar() {
   const isAdmin = isAdminRole(user);
 
   const navLinkClass = (active: boolean) =>
-    `px-3 py-1.5 rounded-lg text-sm font-medium whitespace-nowrap transition-colors ${
+    `px-3 py-1.5 rounded-full text-sm font-medium whitespace-nowrap transition-colors ${
       active
-        ? "bg-white/10 text-[#F3F4F6]"
-        : "text-[#9CA3AF] hover:text-[#F3F4F6] hover:bg-white/5"
+        ? "bg-[#5D87FF]/15 text-[#F4F7FF] ring-1 ring-[#8FB0FF]/30"
+        : "text-[#AEB9D2] hover:text-[#F4F7FF] hover:bg-white/[0.05]"
     }`;
 
   return (
-    <header className="sticky top-0 z-40 border-b border-white/[0.08] bg-[#0E1015]/85 backdrop-blur-xl">
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6">
+    <header className="sticky top-0 z-40 border-b border-[#1F2430] bg-[#080A12]/88 backdrop-blur-md">
+      <div className="mx-auto flex h-[68px] max-w-7xl items-center justify-between gap-3 px-4 sm:px-6">
         <div className="flex shrink-0 items-center gap-6">
           <Link href="/" className="group flex shrink-0 items-center gap-2.5">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-white/15 bg-[#161922] transition-colors group-hover:border-white/30">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-white/15 bg-[#0D1326] transition-colors group-hover:border-[#8FB0FF]/50">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src="/brand-icon.png"
@@ -33,10 +40,10 @@ export function Navbar() {
               />
             </div>
             <div className="whitespace-nowrap leading-tight">
-              <div className="text-sm font-bold tracking-wider text-[#F3F4F6]">
-                INARI <span className="font-mono font-normal text-[#9CA3AF]">DTI</span>
+              <div className="text-sm font-bold tracking-[-0.02em] text-[#F4F7FF]">
+                INARI <span className="text-[#8FB0FF]">DTI</span>
               </div>
-              <div className="hidden font-mono text-[10px] uppercase tracking-widest text-[#9CA3AF] sm:block">
+              <div className="hidden text-[11px] font-medium text-[#AEB9D2] sm:block">
                 Divisi Gambar · IPB
               </div>
             </div>
@@ -46,17 +53,41 @@ export function Navbar() {
             <Link href="/" className={navLinkClass(pathname === "/")}>
               Active Edition
             </Link>
-            <Link href="/archive" className={navLinkClass(pathname.startsWith("/archive"))}>
+            <Link
+              href="/leaderboard"
+              className={navLinkClass(pathname.startsWith("/leaderboard"))}
+            >
+              <span className="inline-flex items-center gap-1.5">
+                <Trophy className="h-3.5 w-3.5 text-[#FFB27A]" />
+                Leaderboard
+              </span>
+            </Link>
+            <Link
+              href="/archive"
+              className={navLinkClass(pathname.startsWith("/archive"))}
+            >
               <span className="inline-flex items-center gap-1.5">
                 <Archive className="h-3.5 w-3.5" />
                 Archive
               </span>
             </Link>
+            <Link
+              href="/tour"
+              className={navLinkClass(pathname.startsWith("/tour"))}
+            >
+              <span className="inline-flex items-center gap-1.5">
+                <Compass className="h-3.5 w-3.5 text-[#8FB0FF]" />
+                Tour
+              </span>
+            </Link>
             {isAdmin && (
-              <Link href="/admin" className={navLinkClass(pathname.startsWith("/admin"))}>
+              <Link
+                href="/admin"
+                className={navLinkClass(pathname.startsWith("/admin"))}
+              >
                 <span className="inline-flex items-center gap-1.5">
                   <Shield className="h-3.5 w-3.5" />
-                  Admin Panel
+                  Admin
                 </span>
               </Link>
             )}
@@ -65,13 +96,13 @@ export function Navbar() {
 
         <div className="flex min-w-0 items-center gap-2">
           {loading ? (
-            <div className="h-8 w-24 animate-pulse rounded-lg bg-white/5" />
+            <div className="h-8 w-24 animate-pulse rounded-full bg-white/5" />
           ) : user ? (
             <>
               {!user.is_verified && (
                 <Link
                   href="/verify-email"
-                  className="hidden shrink-0 items-center gap-1.5 rounded-lg border border-amber-400/30 bg-amber-500/10 px-2.5 py-1.5 text-xs font-medium text-amber-200 hover:bg-amber-500/20 lg:inline-flex"
+                  className="hidden shrink-0 items-center gap-1.5 rounded-full border border-[#F2761B]/40 bg-[#F2761B]/12 px-3 py-1.5 text-xs font-medium text-[#FFB27A] hover:bg-[#F2761B]/20 lg:inline-flex"
                 >
                   <AlertTriangle className="h-3.5 w-3.5" />
                   Verify Email
@@ -81,22 +112,22 @@ export function Navbar() {
               <Link
                 href="/profile"
                 title="Pengaturan Profil"
-                className={`flex min-w-0 items-center gap-2 rounded-lg border px-2 py-1 transition-colors sm:px-2.5 ${
+                className={`flex min-w-0 items-center gap-2 rounded-full border py-1 pl-1.5 pr-3 transition-colors ${
                   pathname.startsWith("/profile")
-                    ? "border-white/25 bg-white/10"
-                    : "border-white/[0.08] bg-[#161922] hover:border-white/20"
+                    ? "border-[#8FB0FF]/50 bg-[#5D87FF]/15"
+                    : "border-white/10 bg-[#0D1326] hover:border-[#8FB0FF]/35"
                 }`}
               >
                 <Avatar src={user.avatar_url} name={user.name} size="xs" />
-                <span className="max-w-[78px] truncate text-xs font-medium text-[#F3F4F6] sm:max-w-[140px]">
+                <span className="max-w-[78px] truncate text-xs font-semibold text-[#F4F7FF] sm:max-w-[140px]">
                   {user.name}
                 </span>
                 {user.is_superadmin ? (
-                  <span className="shrink-0 rounded border border-purple-400/40 bg-purple-500/15 px-1.5 py-0.5 font-mono text-[9px] uppercase text-purple-200 sm:text-[10px]">
+                  <span className="shrink-0 rounded-full border border-[#F2761B]/40 bg-[#F2761B]/15 px-1.5 py-0.5 text-[9px] font-semibold uppercase text-[#FFB27A] sm:text-[10px]">
                     Superadmin
                   </span>
                 ) : user.role === "admin" ? (
-                  <span className="shrink-0 rounded border border-white/15 bg-white/10 px-1.5 py-0.5 font-mono text-[9px] uppercase text-[#F3F4F6] sm:text-[10px]">
+                  <span className="shrink-0 rounded-full border border-[#8FB0FF]/35 bg-[#5D87FF]/15 px-1.5 py-0.5 text-[9px] font-semibold uppercase text-[#8FB0FF] sm:text-[10px]">
                     Admin
                   </span>
                 ) : null}
@@ -106,7 +137,7 @@ export function Navbar() {
                 type="button"
                 onClick={() => void logout()}
                 title="Logout"
-                className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-white/[0.08] bg-[#161922] text-[#9CA3AF] transition-colors hover:border-white/20 hover:text-[#F3F4F6]"
+                className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-white/10 bg-[#0D1326] text-[#AEB9D2] transition-colors hover:border-[#8FB0FF]/40 hover:text-[#F4F7FF]"
               >
                 <LogOut className="h-3.5 w-3.5" />
               </button>
@@ -115,13 +146,13 @@ export function Navbar() {
             <div className="flex shrink-0 items-center gap-2">
               <Link
                 href="/login"
-                className="rounded-lg px-3 py-1.5 text-sm font-medium text-[#9CA3AF] transition-colors hover:text-[#F3F4F6]"
+                className="rounded-full px-3.5 py-1.5 text-sm font-medium text-[#AEB9D2] transition-colors hover:text-[#F4F7FF]"
               >
                 Sign In
               </Link>
               <Link
                 href="/register"
-                className="rounded-lg border border-white/15 bg-[#F3F4F6] px-3.5 py-1.5 text-sm font-semibold text-[#0E1015] transition-colors hover:bg-white"
+                className="rounded-full bg-[#5D87FF] px-4 py-1.5 text-sm font-semibold text-white transition-colors hover:bg-[#7196ff]"
               >
                 Join GA
               </Link>
@@ -131,22 +162,40 @@ export function Navbar() {
       </div>
 
       {/* Mobile Nav */}
-      <div className="flex items-center gap-1.5 border-t border-white/[0.06] px-4 py-2 md:hidden">
+      <div className="flex items-center gap-1 overflow-x-auto border-t border-[#1F2430] px-4 py-2 md:hidden">
         <Link href="/" className={navLinkClass(pathname === "/")}>
           Active
         </Link>
-        <Link href="/archive" className={navLinkClass(pathname.startsWith("/archive"))}>
+        <Link
+          href="/leaderboard"
+          className={navLinkClass(pathname.startsWith("/leaderboard"))}
+        >
+          Leaderboard
+        </Link>
+        <Link
+          href="/archive"
+          className={navLinkClass(pathname.startsWith("/archive"))}
+        >
           Archive
         </Link>
+        <Link
+          href="/tour"
+          className={navLinkClass(pathname.startsWith("/tour"))}
+        >
+          Tour
+        </Link>
         {isAdmin && (
-          <Link href="/admin" className={navLinkClass(pathname.startsWith("/admin"))}>
+          <Link
+            href="/admin"
+            className={navLinkClass(pathname.startsWith("/admin"))}
+          >
             Admin
           </Link>
         )}
         {user && !user.is_verified && (
           <Link
             href="/verify-email"
-            className="ml-auto inline-flex items-center gap-1 rounded-md border border-amber-400/30 bg-amber-500/10 px-2 py-1 text-xs text-amber-200"
+            className="ml-auto inline-flex shrink-0 items-center gap-1 rounded-full border border-[#F2761B]/40 bg-[#F2761B]/12 px-2.5 py-1 text-xs text-[#FFB27A]"
           >
             <AlertTriangle className="h-3 w-3" />
             Verify

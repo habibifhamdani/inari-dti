@@ -6,28 +6,28 @@ const STATUS_META: Record<
 > = {
   draft: {
     label: "Draft",
-    dotClass: "bg-zinc-500",
-    badgeClass: "border-white/10 bg-white/5 text-[#9CA3AF]",
+    dotClass: "bg-[#AEB9D2]/60",
+    badgeClass: "border-white/12 bg-white/5 text-[#AEB9D2]",
   },
   submission_open: {
     label: "Submissions Open",
-    dotClass: "bg-emerald-400",
-    badgeClass: "border-emerald-400/25 bg-emerald-500/10 text-emerald-200",
+    dotClass: "bg-[#F2761B]",
+    badgeClass: "border-[#F2761B]/35 bg-[#F2761B]/12 text-[#FFB27A]",
   },
   extension_poll: {
     label: "Extension Poll",
     dotClass: "bg-amber-400",
-    badgeClass: "border-amber-400/25 bg-amber-500/10 text-amber-200",
+    badgeClass: "border-amber-400/35 bg-amber-500/12 text-amber-200",
   },
   voting_open: {
     label: "Voting Open",
-    dotClass: "bg-sky-400",
-    badgeClass: "border-sky-400/25 bg-sky-500/10 text-sky-200",
+    dotClass: "bg-[#5D87FF]",
+    badgeClass: "border-[#8FB0FF]/35 bg-[#5D87FF]/15 text-[#8FB0FF]",
   },
   completed: {
     label: "Completed",
-    dotClass: "bg-[#F3F4F6]",
-    badgeClass: "border-white/15 bg-white/10 text-[#F3F4F6]",
+    dotClass: "bg-[#F4F7FF]",
+    badgeClass: "border-white/18 bg-white/10 text-[#F4F7FF]",
   },
 };
 
@@ -36,7 +36,7 @@ export function StatusBadge({ status }: { status: EditionStatus }) {
 
   return (
     <span
-      className={`inline-flex items-center gap-2 rounded-full border px-3 py-1 font-mono text-xs font-medium uppercase tracking-wider ${meta.badgeClass}`}
+      className={`inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-semibold tracking-wide ${meta.badgeClass}`}
     >
       <span className={`h-1.5 w-1.5 rounded-full ${meta.dotClass}`} />
       {meta.label}

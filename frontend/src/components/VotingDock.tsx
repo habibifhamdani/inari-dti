@@ -31,7 +31,7 @@ export function VotingDock({
   const totalAssignedPoints = filledEntries.reduce((sum, tier) => sum + tier.points, 0);
 
   return (
-    <div className="fixed inset-x-0 bottom-0 z-30 border-t border-white/[0.1] bg-[#0E1015]/92 px-3 py-3 shadow-2xl backdrop-blur-xl sm:px-6">
+    <div className="fixed inset-x-0 bottom-0 z-30 border-t border-[#1F2430] bg-[#080A12]/94 px-3 py-3 shadow-2xl backdrop-blur-xl sm:px-6">
       <div className="mx-auto flex max-w-7xl flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
         {/* 5 Tier Slots */}
         <div className="grid grid-cols-5 gap-2 lg:flex lg:flex-1 lg:items-center lg:gap-2.5">
@@ -47,10 +47,10 @@ export function VotingDock({
                 style={assignedSubmission ? { boxShadow: tier.glowStyle } : undefined}
                 className={`relative flex min-w-0 flex-1 items-center gap-2 rounded-xl border p-1.5 transition-all ${
                   isSlotActive
-                    ? `${tier.slotRingClass} bg-[#1C202B]`
+                    ? `${tier.slotRingClass} bg-[#131B36]`
                     : assignedSubmission
                     ? `${tier.badgeClass}`
-                    : "border-white/[0.08] bg-[#161922] hover:border-white/20"
+                    : "border-white/10 bg-[#0D1326] hover:border-[#8FB0FF]/35"
                 }`}
               >
                 <button

@@ -8,6 +8,7 @@ use App\Http\Requests\Profile\UpdateProfileRequest;
 use App\Http\Resources\UserResource;
 use App\Models\User;
 use App\Services\ImageStorageService;
+use App\Services\LeaderboardService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Str;
 
@@ -43,6 +44,8 @@ class ProfileController extends Controller
         if ($oldAvatarPath !== null) {
             $storageService->deletePaths([$oldAvatarPath]);
         }
+
+        LeaderboardService::clearCache();
 
         return response()->json([
             'message' => 'Profil berhasil diperbarui.',

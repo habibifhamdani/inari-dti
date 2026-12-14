@@ -5,6 +5,7 @@ import type {
   EditionDetailResponse,
   EditionStatus,
   ExtensionPollSummary,
+  LeaderboardResponse,
   Submission,
   User,
   VoteEntry,
@@ -228,6 +229,10 @@ export const api = {
       ),
     downloadAll: (editionId: number, fallbackFilename: string) =>
       downloadBlob(`/editions/${editionId}/download-all`, fallbackFilename),
+  },
+
+  leaderboard: {
+    get: () => request<LeaderboardResponse>("/leaderboard"),
   },
 
   submissions: {

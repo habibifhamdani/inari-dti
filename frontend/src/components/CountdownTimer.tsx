@@ -48,13 +48,13 @@ export function CountdownTimer({ targetIso, label, onExpired }: CountdownTimerPr
   if (!targetIso) return null;
 
   return (
-    <div className="inline-flex items-center gap-2.5 rounded-xl border border-white/[0.08] bg-[#0E1015]/80 px-3.5 py-2">
-      <Clock className="h-4 w-4 text-[#9CA3AF]" />
+    <div className="inline-flex items-center gap-3 rounded-[17.5px] border border-white/12 bg-[#0D1326]/90 px-4 py-2.5">
+      <Clock className="h-4 w-4 text-[#8FB0FF]" />
       <div className="flex flex-col">
-        <span className="text-[10px] font-medium uppercase tracking-wider text-[#9CA3AF]">
+        <span className="text-[10px] font-semibold uppercase tracking-wider text-[#AEB9D2]">
           {label}
         </span>
-        <span className="font-mono text-sm font-semibold tabular-nums text-[#F3F4F6]">
+        <span className="font-mono text-sm font-semibold tabular-nums text-[#F4F7FF]">
           {formatRemaining(remainingMs)}
         </span>
       </div>
