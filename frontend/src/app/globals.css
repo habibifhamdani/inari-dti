@@ -156,11 +156,11 @@ body {
 @media (min-width: 1024px) {
   .tour-sky-layer {
     transform: translate3d(
-        calc(var(--dock-t, 0) * -23%),
+        calc(var(--dock-t, 0) * -24%),
         calc(var(--dock-t, 0) * 6%),
         0
       )
-      scale(calc(1 - var(--dock-t, 0) * 0.24));
+      scale(calc(1 - var(--dock-t, 0) * 0.36));
     transform-origin: 50% 50%;
   }
 }

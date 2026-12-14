@@ -683,7 +683,7 @@ export default function HomePage() {
             {dockT > 0.01 && (
               <div
                 data-lenis-prevent
-                className="no-scrollbar absolute inset-x-4 bottom-3 top-[38%] z-20 overflow-y-auto pt-2 lg:inset-y-0 lg:left-auto lg:right-8 lg:top-0 lg:flex lg:w-[44%] lg:flex-col lg:justify-center lg:overflow-visible lg:pt-0"
+                className="no-scrollbar absolute inset-x-4 bottom-3 top-[38%] z-20 overflow-y-auto pt-2 lg:inset-y-0 lg:left-auto lg:right-8 lg:top-0 lg:flex lg:w-[42%] lg:flex-col lg:justify-center lg:overflow-visible lg:pt-0"
                 style={{
                   opacity: dockT,
                   transform: `translate3d(${(1 - dockT) * 32}px, 0, 0)`,
