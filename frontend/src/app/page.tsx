@@ -290,10 +290,12 @@ export default function HomePage() {
     };
   });
 
-  const fifthStarLit = starMetrics[CASSIOPEIA_STARS.length - 1]?.litLevel ?? 0;
-  const cassiopeiaArtBlend = easeOutCubic(
-    clamp(Math.max((fifthStarLit - 0.52) / 0.48, dockT))
+  const hallOfFameStart = STORY_START + 3 * SLICE_LEN;
+  const cassiopeiaArtRaw = clamp(
+    (progress - hallOfFameStart) / (0.93 - hallOfFameStart)
   );
+  const cassiopeiaArtBlend =
+    cassiopeiaArtRaw * cassiopeiaArtRaw * (3 - 2 * cassiopeiaArtRaw);
 
   const getEdgeDraw = (edgeIdx: number): number => {
     if (dockT > 0.02) {
@@ -448,17 +450,17 @@ export default function HomePage() {
               className="tour-sky-layer absolute inset-0"
               style={{ "--dock-t": dockT } as CSSProperties}
             >
-              {/* Cassiopeia Celestial Constellation Art Overlay (reveals once all 5 stars ignite) */}
-              {cassiopeiaArtBlend > 0.005 && (
+              {/* Cassiopeia Constellation Art Overlay (Johan Meuris / Stellarium, Free Art License) */}
+              {cassiopeiaArtBlend > 0.004 && (
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute left-1/2 top-[41%] w-[104%] select-none"
+                  className="pointer-events-none absolute left-[49%] top-[44%] h-[72%] max-h-[580px] max-w-[78%] aspect-square select-none"
                   style={{
-                    opacity: cassiopeiaArtBlend * 0.44,
-                    transform: `translate3d(-50%, -50%, 0) scale(${
-                      0.94 + cassiopeiaArtBlend * 0.06
+                    opacity: cassiopeiaArtBlend * 0.34,
+                    transform: `translate3d(-50%, -50%, 0) rotate(-8deg) scale(${
+                      0.95 + cassiopeiaArtBlend * 0.05
                     })`,
-                    filter: "drop-shadow(0 0 28px rgba(143, 176, 255, 0.18))",
+                    filter: "drop-shadow(0 0 22px rgba(143, 176, 255, 0.16))",
                   }}
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -466,7 +468,7 @@ export default function HomePage() {
                     src="/cassiopeia-art.webp"
                     alt=""
                     draggable={false}
-                    className="h-auto w-full object-contain"
+                    className="h-full w-full object-contain"
                   />
                 </div>
               )}

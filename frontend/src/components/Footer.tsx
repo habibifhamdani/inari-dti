@@ -86,6 +86,12 @@ export function Footer() {
               "Juara 1 +10 · 2 +7 · 3 +5 · Top 6 +3 · Submit +1"
             )}
           </p>
+          <p className="pt-2 text-[11px] text-[#AEB9D2]/55">
+            {t(
+              "Cassiopeia art: Johan Meuris (Stellarium · Free Art License)",
+              "Ilustrasi Cassiopeia: Johan Meuris (Stellarium · Free Art License)"
+            )}
+          </p>
         </div>
       </div>
     </footer>
