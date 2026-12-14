@@ -1,6 +1,8 @@
 "use client";
 
+import Lenis from "lenis";
 import Link from "next/link";
+import type { CSSProperties } from "react";
 import { useEffect, useRef, useState } from "react";
 import {
   ArrowRight,
@@ -15,97 +17,105 @@ import {
   Vote,
 } from "lucide-react";
 
-interface ConstellationStep {
+interface CassiopeiaStar {
   id: number;
+  starName: string;
   shortLabel: string;
   title: string;
   subtitle: string;
   description: string;
+  /** Coordinates in viewBox 0..100 x 0..64 matching Cassiopeia's W geometry */
   x: number;
   y: number;
+  align: "left" | "right";
   isNorthStar?: boolean;
-  icon: "sparkles" | "lock" | "layers" | "vote" | "trophy" | "flame";
+  icon: "sparkles" | "lock" | "vote" | "trophy" | "flame";
 }
 
-const TOUR_STEPS: ConstellationStep[] = [
+const CASSIOPEIA_STARS: CassiopeiaStar[] = [
   {
     id: 0,
-    shortLabel: "Prompt & Ref",
-    title: "1. Tema & Visual Referensi Bulanan",
-    subtitle: "Mulai dari satu brief bersama",
+    starName: "Caph",
+    shortLabel: "Brief & Ref",
+    title: "Tema & Visual Referensi Bulanan",
+    subtitle: "Bintang I · Pembukaan Edisi",
     description:
-      "Setiap edisi Draw to Impress dibuka oleh pengurus GA dengan prompt tematik, batas waktu pengumpulan, dan visual referensi opsional yang bisa di-zoom.",
-    x: 14,
-    y: 34,
+      "Setiap edisi Draw to Impress dimulai dari satu prompt tematik dan visual referensi dari pengurus GA Inari, lengkap dengan countdown otomatis.",
+    x: 15,
+    y: 11,
+    align: "left",
     icon: "sparkles",
   },
   {
     id: 1,
+    starName: "Schedar",
     shortLabel: "Blind Vault",
-    title: "2. Upload Lossless & Brankas Terkunci",
-    subtitle: "Bebas bias sebelum deadline",
+    title: "Upload Lossless & Brankas Terkunci",
+    subtitle: "Bintang II · Periode Pengumpulan",
     description:
-      "Unggah karya PNG, JPG, atau WEBP beresolusi penuh (bisa diperbarui sebelum tutup). Selama fase submit, galeri dikunci dan mendukung mode Anonim.",
+      "Unggah karya PNG, JPG, atau WEBP resolusi asli tanpa kompresi. Selama fase submit, galeri terkunci dan mendukung mode Anonim biar voting bebas bias.",
     x: 31,
-    y: 26,
+    y: 35,
+    align: "right",
     icon: "lock",
   },
   {
     id: 2,
-    shortLabel: "Poll +3 Hari",
-    title: "3. Extension Poll Otomatis (< 5 Karya)",
-    subtitle: "Keputusan bersama peserta",
+    starName: "Gamma Cas",
+    shortLabel: "Poll & 5-Tier Vote",
+    title: "Extension Poll & Tiered Voting",
+    subtitle: "Bintang III · Penilaian Peserta",
     description:
-      "Jika saat tenggat karya yang masuk belum mencapai 5, sistem otomatis membuka voting 24 jam: lanjut ke voting atau perpanjang deadline +3 hari.",
-    x: 42,
-    y: 44,
-    icon: "layers",
-  },
-  {
-    id: 3,
-    shortLabel: "5-Tier Vote",
-    title: "4. Tiered Voting: Netherite hingga Copper",
-    subtitle: "Beri bobot sesuai apresiasimu",
-    description:
-      "Saat fase voting dibuka, alokasikan 1 sampai 5 slot tier (5, 4, 3, 2, dan 1 poin) ke karya favorit melalui Voting Dock. Kamu tidak bisa memilih karyamu sendiri.",
-    x: 58,
-    y: 52,
+      "Jika karya masih di bawah 5 saat tenggat habis, poling perpanjangan +3 hari terbuka 24 jam. Saat voting aktif, alokasikan 1–5 tier (Netherite 5pt sampai Copper 1pt).",
+    x: 49,
+    y: 33,
+    align: "left",
     icon: "vote",
   },
   {
-    id: 4,
+    id: 3,
+    starName: "Ruchbah",
     shortLabel: "Hall of Fame",
-    title: "5. Pengungkapan & Podium Pemenang",
-    subtitle: "Penghargaan & arsip lossless",
+    title: "Reveal Pemenang & Arsip Lossless",
+    subtitle: "Bintang IV · Penobatan Edisi",
     description:
-      "Begitu voting selesai, nama artist anonim terungkap. Top 3 Winners dan Honorable Mentions (Rank 4–6) dipajang lengkap beserta arsip ZIP beresolusi penuh.",
-    x: 74,
-    y: 42,
+      "Begitu voting ditutup, seluruh karya anonim terungkap. Top 3 Winners & Honorable Mentions (Rank 4–6) dipajang bersama tombol unduh ZIP resolusi penuh.",
+    x: 62,
+    y: 55,
+    align: "right",
     icon: "trophy",
   },
   {
-    id: 5,
+    id: 4,
+    starName: "Segin",
     shortLabel: "Leaderboard",
-    title: "6. Akumulasi Poin Season Leaderboard",
-    subtitle: "Placement points yang adil lintas edisi",
+    title: "Akumulasi Poin Season Leaderboard",
+    subtitle: "Bintang V · Klasemen Musim",
     description:
-      "Setiap edisi selesai menambah poin musim (Juara 1: +10, Juara 2: +7, Juara 3: +5, Rank 4–6: +3, Partisipan: +1) dan tercatat di papan peringkat Divisi Gambar.",
-    x: 86,
-    y: 22,
+      "Placement points yang adil lintas edisi: Juara 1 (+10), Juara 2 (+7), Juara 3 (+5), Rank 4–6 (+3), dan tiap partisipan valid (+1) diakumulasi ke Leaderboard.",
+    x: 84,
+    y: 34,
+    align: "left",
     isNorthStar: true,
     icon: "flame",
   },
 ];
 
-function renderStepIcon(icon: ConstellationStep["icon"], isNorthStar?: boolean) {
-  const cls = `h-4 w-4 ${isNorthStar ? "text-[#FFB27A]" : "text-[#8FB0FF]"}`;
+function clamp(v: number, min = 0, max = 1): number {
+  return Math.min(max, Math.max(min, v));
+}
+
+function easeOutCubic(t: number): number {
+  return 1 - Math.pow(1 - clamp(t), 3);
+}
+
+function renderStarIcon(icon: CassiopeiaStar["icon"], warm?: boolean) {
+  const cls = `h-4 w-4 ${warm ? "text-[#FFB27A]" : "text-[#8FB0FF]"}`;
   switch (icon) {
     case "sparkles":
       return <Sparkles className={cls} />;
     case "lock":
       return <Lock className={cls} />;
-    case "layers":
-      return <Layers className={cls} />;
     case "vote":
       return <Vote className={cls} />;
     case "trophy":
@@ -116,313 +126,561 @@ function renderStepIcon(icon: ConstellationStep["icon"], isNorthStar?: boolean) 
 }
 
 export default function TourPage() {
-  const [activeIndex, setActiveIndex] = useState(0);
-  const manualLockedRef = useRef(false);
-  const lockTimerRef = useRef<number | null>(null);
-  const stageRef = useRef<HTMLDivElement | null>(null);
+  const trackRef = useRef<HTMLDivElement | null>(null);
+  const lenisRef = useRef<Lenis | null>(null);
+  const [progress, setProgress] = useState(0);
+  const [dockSelectedIdx, setDockSelectedIdx] = useState(4);
 
   useEffect(() => {
-    let rafId = 0;
+    const lenis = new Lenis({
+      duration: 1.25,
+      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+      smoothWheel: true,
+      wheelMultiplier: 0.9,
+      touchMultiplier: 1.2,
+    });
+    lenisRef.current = lenis;
 
-    const handleScroll = () => {
-      if (manualLockedRef.current) return;
-      cancelAnimationFrame(rafId);
-      rafId = requestAnimationFrame(() => {
-        const el = stageRef.current;
-        if (!el) return;
-        const rect = el.getBoundingClientRect();
-        const scrollable = Math.max(1, el.offsetHeight - window.innerHeight);
-        const progress = Math.min(1, Math.max(0, -rect.top / scrollable));
-        const nextIdx = Math.min(
-          TOUR_STEPS.length - 1,
-          Math.floor(progress * TOUR_STEPS.length)
-        );
-        setActiveIndex(nextIdx);
-      });
+    let rafId = 0;
+    let lastProgress = -1;
+
+    const tick = (time: number) => {
+      lenis.raf(time);
+
+      const track = trackRef.current;
+      if (track) {
+        const rect = track.getBoundingClientRect();
+        const scrollable = Math.max(1, track.offsetHeight - window.innerHeight);
+        const nextProgress = clamp(-rect.top / scrollable);
+        if (Math.abs(nextProgress - lastProgress) > 0.0004) {
+          lastProgress = nextProgress;
+          setProgress(nextProgress);
+        }
+      }
+
+      rafId = requestAnimationFrame(tick);
     };
 
-    window.addEventListener("scroll", handleScroll, { passive: true });
+    rafId = requestAnimationFrame(tick);
+
     return () => {
-      window.removeEventListener("scroll", handleScroll);
       cancelAnimationFrame(rafId);
-      if (lockTimerRef.current !== null) {
-        window.clearTimeout(lockTimerRef.current);
-      }
+      lenis.destroy();
+      lenisRef.current = null;
     };
   }, []);
 
-  const handleSelectStep = (idx: number) => {
-    manualLockedRef.current = true;
-    if (lockTimerRef.current !== null) {
-      window.clearTimeout(lockTimerRef.current);
+  const scrollToTrackFraction = (fraction: number) => {
+    const track = trackRef.current;
+    if (!track) return;
+    const trackTop = window.scrollY + track.getBoundingClientRect().top;
+    const scrollable = Math.max(1, track.offsetHeight - window.innerHeight);
+    const targetY = trackTop + scrollable * fraction;
+
+    if (lenisRef.current) {
+      lenisRef.current.scrollTo(targetY, { duration: 1.4 });
+    } else {
+      window.scrollTo({ top: targetY, behavior: "smooth" });
     }
-    lockTimerRef.current = window.setTimeout(() => {
-      manualLockedRef.current = false;
-    }, 900);
-    setActiveIndex(idx);
   };
 
-  const scrollToConstellation = () => {
-    document
-      .getElementById("constellation")
-      ?.scrollIntoView({ behavior: "smooth" });
+  const scrollToCapabilities = () => {
+    const target = document.getElementById("capabilities");
+    if (!target) return;
+    if (lenisRef.current) {
+      lenisRef.current.scrollTo(target, { offset: -68, duration: 1.2 });
+    } else {
+      target.scrollIntoView({ behavior: "smooth" });
+    }
   };
 
-  const currentStep = TOUR_STEPS[activeIndex] ?? TOUR_STEPS[0];
+  // --- Scroll-scrubbed phase math (0.0 -> 1.0) ---
+  // Stage 0: Hero (0.00 -> 0.14)
+  const heroOpacity = clamp(1 - progress / 0.12);
+  const heroLift = -progress * 260;
+
+  // Constellation visibility (fades in 0.10 -> 0.18, stays visible through 1.0)
+  const constellationOpacity = easeOutCubic(clamp((progress - 0.09) / 0.09));
+
+  // Stages 1..5 storytelling progress across 0.15 -> 0.78
+  const storySpanStart = 0.15;
+  const storySpanEnd = 0.78;
+  const storyRaw = clamp((progress - storySpanStart) / (storySpanEnd - storySpanStart));
+  const storyExactIdx = storyRaw * (CASSIOPEIA_STARS.length - 0.001);
+  const scrollActiveIdx = Math.min(
+    CASSIOPEIA_STARS.length - 1,
+    Math.floor(storyExactIdx)
+  );
+
+  // Stage 6: Dock constellation left + slide explorer list right (0.79 -> 0.90)
+  const dockT = easeOutCubic(clamp((progress - 0.79) / 0.11));
+  const isDocked = dockT > 0.55;
+
+  // Story callout visibility (fades in after hero, fades out as constellation docks)
+  const calloutEnvelope =
+    easeOutCubic(clamp((progress - 0.13) / 0.06)) * (1 - dockT);
+
+  const displayedIdx = isDocked ? dockSelectedIdx : scrollActiveIdx;
+  const activeStar = CASSIOPEIA_STARS[scrollActiveIdx] ?? CASSIOPEIA_STARS[0];
+
+  // Segment draw progress for each of the 4 Cassiopeia edges
+  const getSegmentDraw = (segIndex: number): number => {
+    if (dockT > 0.05) return 1;
+    // Star 0 is visible at storyRaw=0; segment 0 draws as we scroll 0.10 -> 0.24, etc.
+    const segStart = (segIndex + 0.35) / CASSIOPEIA_STARS.length;
+    const segEnd = (segIndex + 1.05) / CASSIOPEIA_STARS.length;
+    return easeOutCubic(clamp((storyRaw - segStart) / (segEnd - segStart)));
+  };
+
+  const getStarLit = (starIdx: number): boolean => {
+    if (dockT > 0.05) return true;
+    if (starIdx === 0) return progress >= 0.12;
+    return getSegmentDraw(starIdx - 1) >= 0.88;
+  };
+
+  const handleStarClick = (idx: number) => {
+    if (isDocked) {
+      setDockSelectedIdx(idx);
+      return;
+    }
+    const targetStoryFraction =
+      storySpanStart +
+      ((idx + 0.45) / CASSIOPEIA_STARS.length) * (storySpanEnd - storySpanStart);
+    scrollToTrackFraction(targetStoryFraction);
+  };
 
   return (
     <div className="bg-[#070B18] text-[#F4F7FF]">
-      {/* Stage 0: Cosmic Hero */}
-      <section className="cosmos-starfield relative flex min-h-[calc(100vh-4.5rem)] flex-col items-center justify-center px-4 py-20 text-center sm:px-6">
-        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_40%,rgba(93,135,255,0.16),transparent_62%)]" />
+      {/* =====================================================================
+          UNIFIED STICKY COSMIC STORYTELLING TRACK (Hero -> Cassiopeia -> Dock)
+          ===================================================================== */}
+      <div
+        ref={trackRef}
+        className="relative h-[470vh] w-full bg-[#070B18]"
+      >
+        <div className="sticky top-[68px] flex h-[calc(100vh-68px)] w-full flex-col justify-center overflow-hidden">
+          {/* Parallax Starfield & Dual Nebula Layers */}
+          <div
+            aria-hidden="true"
+            className="cosmos-starfield pointer-events-none absolute -inset-y-16 inset-x-0"
+            style={{
+              transform: `translate3d(0, ${-progress * 44}px, 0)`,
+            }}
+          />
+          <div
+            aria-hidden="true"
+            className="cosmos-twinkle pointer-events-none absolute inset-0"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 transition-opacity duration-500"
+            style={{
+              background:
+                displayedIdx === 4
+                  ? "radial-gradient(ellipse 52% 45% at 72% 42%, rgba(242,118,27,0.14), transparent 68%), radial-gradient(ellipse 55% 45% at 24% 38%, rgba(93,135,255,0.14), transparent 70%)"
+                  : "radial-gradient(ellipse 58% 48% at 50% 34%, rgba(93,135,255,0.16), transparent 68%), radial-gradient(ellipse 42% 38% at 84% 48%, rgba(242,118,27,0.08), transparent 70%)",
+            }}
+          />
 
-        <div className="relative mx-auto max-w-3xl space-y-6">
-          <div className="inline-flex items-center gap-2 rounded-full border border-[#8FB0FF]/30 bg-[#5D87FF]/12 px-4 py-1 text-xs font-semibold text-[#8FB0FF]">
-            <Sparkles className="h-3.5 w-3.5 text-[#FFB27A]" />
-            Divisi Gambar · UKM Inari IPB University
-          </div>
+          {/* STAGE 0: HERO (Centered, smoothly fades & lifts out on scroll) */}
+          <div
+            className="absolute inset-0 z-20 flex flex-col items-center justify-center px-4 text-center sm:px-6"
+            style={{
+              opacity: heroOpacity,
+              transform: `translate3d(0, ${heroLift}px, 0)`,
+              pointerEvents: heroOpacity < 0.08 ? "none" : "auto",
+            }}
+          >
+            <div className="mx-auto max-w-3xl space-y-6">
+              <div className="inline-flex items-center gap-2 rounded-full border border-[#8FB0FF]/30 bg-[#5D87FF]/12 px-4 py-1 text-xs font-semibold text-[#8FB0FF]">
+                <Sparkles className="h-3.5 w-3.5 text-[#FFB27A]" />
+                Divisi Gambar · UKM Inari IPB University
+              </div>
 
-          <h1 className="text-4xl font-bold tracking-[-0.03em] text-[#F4F7FF] sm:text-6xl sm:leading-[1.08]">
-            Mulai berkarya.{" "}
-            <span className="bg-gradient-to-r from-[#8FB0FF] via-[#F4F7FF] to-[#FFB27A] bg-clip-text text-transparent">
-              Raih podium DTI.
-            </span>
-          </h1>
+              <h1 className="text-4xl font-bold tracking-[-0.03em] text-[#F4F7FF] sm:text-[58px] sm:leading-[1.1]">
+                Mulai berkarya.{" "}
+                <span className="bg-gradient-to-r from-[#8FB0FF] via-[#F4F7FF] to-[#FFB27A] bg-clip-text text-transparent">
+                  Raih podium DTI.
+                </span>
+              </h1>
 
-          <p className="mx-auto max-w-xl text-base leading-relaxed text-[#AEB9D2] sm:text-lg">
-            Satu ruang untuk tema bulanan, brankas submission lossless, tiered
-            voting rahasia, hingga akumulasi poin Season Leaderboard.
-          </p>
+              <p className="mx-auto max-w-xl text-base leading-relaxed text-[#AEB9D2] sm:text-lg">
+                Tema bulanan, brankas lossless, tiered voting rahasia, hingga
+                akumulasi Season Leaderboard — semua dalam satu ruang.
+              </p>
 
-          <p className="text-xs font-semibold tracking-wide text-[#F4F7FF]/90">
-            Format asli PNG / JPG / WEBP dijaga tanpa kompresi untuk galeri akhir.
-          </p>
+              <p className="text-sm font-medium text-[#F4F7FF]/90">
+                File asli PNG / JPG / WEBP dijaga tanpa kompresi.
+              </p>
 
-          <div className="flex flex-wrap items-center justify-center gap-3.5 pt-2">
+              <div className="flex flex-wrap items-center justify-center gap-3.5 pt-2">
+                <button
+                  type="button"
+                  onClick={() => scrollToTrackFraction(0.2)}
+                  className="rounded-[17.5px] bg-[#F4F7FF] px-7 py-3 text-sm font-semibold text-[#070B18] transition-colors hover:bg-white"
+                >
+                  Take the tour
+                </button>
+                <Link
+                  href="/"
+                  className="rounded-[17.5px] border border-white/35 px-7 py-3 text-sm font-semibold text-[#F4F7FF] transition-colors hover:border-[#8FB0FF]/70 hover:bg-[#5D87FF]/10"
+                >
+                  Masuk Active Edition
+                </Link>
+              </div>
+            </div>
+
             <button
               type="button"
-              onClick={scrollToConstellation}
-              className="rounded-[17.5px] bg-[#F4F7FF] px-7 py-3 text-sm font-semibold text-[#070B18] transition-colors hover:bg-white"
+              onClick={() => scrollToTrackFraction(0.2)}
+              className="mt-14 inline-flex flex-col items-center gap-1.5 text-xs font-medium text-[#AEB9D2] transition-colors hover:text-[#F4F7FF]"
             >
-              Take the tour
+              <span>Scroll untuk menjelajahi Cassiopeia</span>
+              <ChevronDown className="h-4 w-4 animate-bounce text-[#8FB0FF]" />
             </button>
-            <Link
-              href="/"
-              className="rounded-[17.5px] border border-white/30 px-7 py-3 text-sm font-semibold text-[#F4F7FF] transition-colors hover:border-[#8FB0FF]/70 hover:bg-[#5D87FF]/10"
-            >
-              Masuk Active Edition
-            </Link>
           </div>
-        </div>
 
-        <button
-          type="button"
-          onClick={scrollToConstellation}
-          className="relative mt-16 inline-flex flex-col items-center gap-1.5 text-xs font-medium text-[#AEB9D2] transition-colors hover:text-[#F4F7FF]"
-        >
-          <span>Lihat konstelasi alur</span>
-          <ChevronDown className="h-4 w-4 animate-bounce text-[#8FB0FF]" />
-        </button>
-      </section>
-
-      {/* Scroll-Driven Interactive Constellation */}
-      <section
-        id="constellation"
-        ref={stageRef}
-        className="relative mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:min-h-[2200px]"
-      >
-        <div className="lg:sticky lg:top-24">
-          <div className="mb-8 flex flex-col justify-between gap-4 border-b border-white/[0.08] pb-6 sm:flex-row sm:items-end">
-            <div>
-              <div className="text-xs font-bold uppercase tracking-wider text-[#8FB0FF]">
-                Interactive Walkthrough
-              </div>
-              <h2 className="mt-1 text-2xl font-bold tracking-[-0.025em] text-[#F4F7FF] sm:text-4xl">
-                Siklus Konstelasi Draw to Impress
-              </h2>
+          {/* STAGES 1–6: CASSIOPEIA CONSTELLATION + FLOATING CALLOUT / DOCKED EXPLORER */}
+          <div
+            className="relative z-10 mx-auto flex h-full w-full max-w-7xl flex-col justify-center px-4 sm:px-8"
+            style={{
+              opacity: constellationOpacity,
+              pointerEvents: constellationOpacity < 0.1 ? "none" : "auto",
+            }}
+          >
+            {/* Subtle top stage progress indicator */}
+            <div className="pointer-events-none absolute inset-x-4 top-5 flex items-center justify-between text-[11px] font-medium text-[#AEB9D2]/75 sm:inset-x-8">
+              <span className="inline-flex items-center gap-2">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#8FB0FF]" />
+                Cassiopeia · Konstelasi Seni &amp; Alur DTI
+              </span>
+              <span className="font-mono">
+                {isDocked
+                  ? "Klik bintang untuk eksplor"
+                  : `${scrollActiveIdx + 1} / ${CASSIOPEIA_STARS.length}`}
+              </span>
             </div>
-            <p className="text-xs text-[#AEB9D2]">
-              Scroll halaman atau klik bintang mana saja untuk loncat ke tahapnya.
-            </p>
-          </div>
 
-          <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
-            {/* Left: Interactive Star Map */}
-            <div className="cosmos-starfield relative overflow-hidden rounded-3xl border border-white/10 bg-[#080C1C] p-6 lg:col-span-7">
-              <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_85%_22%,rgba(242,118,27,0.12),transparent_42%),radial-gradient(circle_at_25%_35%,rgba(93,135,255,0.14),transparent_55%)]" />
-
-              <div className="relative aspect-[16/10] w-full">
-                <svg
-                  viewBox="0 0 100 66"
-                  className="h-full w-full overflow-visible"
-                  aria-hidden="true"
-                >
-                  {/* Dashed future guides */}
-                  {TOUR_STEPS.slice(0, -1).map((step, i) => {
-                    const next = TOUR_STEPS[i + 1];
-                    return (
-                      <line
-                        key={`guide-${step.id}`}
-                        x1={step.x}
-                        y1={step.y}
-                        x2={next.x}
-                        y2={next.y}
-                        stroke="#9EB4FF"
-                        strokeOpacity="0.28"
-                        strokeWidth="0.35"
-                        strokeDasharray="1.2 1.8"
-                      />
-                    );
-                  })}
-
-                  {/* Illuminated solid lines up to activeIndex */}
-                  {TOUR_STEPS.slice(0, -1).map((step, i) => {
-                    if (i >= activeIndex) return null;
-                    const next = TOUR_STEPS[i + 1];
-                    return (
-                      <line
-                        key={`lit-${step.id}`}
-                        x1={step.x}
-                        y1={step.y}
-                        x2={next.x}
-                        y2={next.y}
-                        stroke={next.isNorthStar ? "#FFB27A" : "#C4D3FF"}
-                        strokeWidth="0.55"
-                      />
-                    );
-                  })}
-                </svg>
-
-                {/* Interactive Star Nodes */}
-                {TOUR_STEPS.map((step, idx) => {
-                  const isLit = idx <= activeIndex;
-                  const isCurrent = idx === activeIndex;
-
-                  return (
-                    <button
-                      key={step.id}
-                      type="button"
-                      onClick={() => handleSelectStep(idx)}
-                      style={{ left: `${step.x}%`, top: `${(step.y / 66) * 100}%` }}
-                      className="group absolute -translate-x-1/2 -translate-y-1/2 p-2 focus:outline-none"
-                      aria-label={step.title}
-                    >
-                      <span
-                        className={`block h-3.5 w-3.5 rounded-full transition-all duration-300 ${
-                          step.isNorthStar
-                            ? isCurrent || isLit
-                              ? "scale-125 bg-[#F2761B] shadow-[0_0_24px_rgba(242,118,27,0.95)]"
-                              : "bg-[#FFB27A]/40 group-hover:bg-[#F2761B]"
-                            : isCurrent
-                            ? "scale-125 bg-[#F4F7FF] shadow-[0_0_22px_rgba(143,176,255,0.95)]"
-                            : isLit
-                            ? "bg-[#C4D3FF] shadow-[0_0_12px_rgba(143,176,255,0.55)]"
-                            : "bg-[#9EB4FF]/35 group-hover:bg-[#8FB0FF]"
-                        }`}
-                      />
-                      <span
-                        className={`mt-1.5 block whitespace-nowrap text-[11px] font-semibold transition-colors ${
-                          step.isNorthStar
-                            ? "text-[#FFB27A]"
-                            : isCurrent
-                            ? "text-[#8FB0FF]"
-                            : isLit
-                            ? "text-[#F4F7FF]/90"
-                            : "text-[#AEB9D2]/55 group-hover:text-[#AEB9D2]"
-                        }`}
-                      >
-                        {step.shortLabel}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-
-              {/* Active Stage Callout */}
+            {/* Interactive Canvas Layer */}
+            <div className="relative flex flex-1 flex-col justify-center lg:flex-row lg:items-center">
+              {/* CASSIOPEIA SKY GROUP:
+                  Centered & upper during scroll stages (dockT=0),
+                  smoothly docks to left half on lg+ when dockT -> 1 */}
               <div
-                className={`fansky-rail mt-4 bg-[#070B18]/80 p-5 ${
-                  currentStep.isNorthStar ? "fansky-rail-warm" : ""
-                }`}
-                data-active="true"
+                className="tour-constellation-stage relative transition-none"
+                style={
+                  {
+                    "--dock-t": dockT,
+                    transform: `translate3d(0, ${-34 * (1 - dockT)}px, 0) scale(${
+                      1 - dockT * 0.08
+                    })`,
+                  } as CSSProperties
+                }
               >
-                <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#8FB0FF]">
-                  {renderStepIcon(currentStep.icon, currentStep.isNorthStar)}
-                  <span className={currentStep.isNorthStar ? "text-[#FFB27A]" : undefined}>
-                    {currentStep.subtitle}
-                  </span>
-                </div>
-                <h3 className="mt-1.5 text-lg font-bold text-[#F4F7FF]">
-                  {currentStep.title}
-                </h3>
-                <p className="mt-1.5 text-sm leading-relaxed text-[#AEB9D2]">
-                  {currentStep.description}
-                </p>
-              </div>
-            </div>
-
-            {/* Right: Fansky-style Left-Rail Feature Explorer */}
-            <div className="space-y-2 lg:col-span-5">
-              {TOUR_STEPS.map((step, idx) => {
-                const active = idx === activeIndex;
-                return (
-                  <button
-                    key={step.id}
-                    type="button"
-                    onClick={() => handleSelectStep(idx)}
-                    data-active={active}
-                    className={`fansky-rail w-full px-4 py-3 text-left transition-all ${
-                      step.isNorthStar ? "fansky-rail-warm" : ""
-                    } ${
-                      active
-                        ? "bg-[#0D1326]/90"
-                        : "bg-transparent hover:bg-[#0D1326]/45"
-                    }`}
+                <div className="relative mx-auto aspect-[100/64] w-full max-w-[740px]">
+                  {/* Cassiopeia SVG Lines */}
+                  <svg
+                    viewBox="0 0 100 64"
+                    className="h-full w-full overflow-visible"
+                    aria-hidden="true"
                   >
-                    <div className="flex items-center justify-between gap-2">
-                      <div className="flex items-center gap-2.5">
-                        {renderStepIcon(step.icon, step.isNorthStar)}
+                    <defs>
+                      <filter id="cassiopeia-glow" x="-40%" y="-40%" width="180%" height="180%">
+                        <feGaussianBlur stdDeviation="1.1" result="blur" />
+                        <feMerge>
+                          <feMergeNode in="blur" />
+                          <feMergeNode in="SourceGraphic" />
+                        </feMerge>
+                      </filter>
+                    </defs>
+
+                    {/* Faint dashed guide constellation */}
+                    {CASSIOPEIA_STARS.slice(0, -1).map((star, idx) => {
+                      const next = CASSIOPEIA_STARS[idx + 1];
+                      return (
+                        <line
+                          key={`dash-${star.id}`}
+                          x1={star.x}
+                          y1={star.y}
+                          x2={next.x}
+                          y2={next.y}
+                          stroke="#9EB4FF"
+                          strokeOpacity="0.26"
+                          strokeWidth="0.32"
+                          strokeDasharray="1.1 1.7"
+                        />
+                      );
+                    })}
+
+                    {/* Continuously scroll-drawn luminous lines */}
+                    {CASSIOPEIA_STARS.slice(0, -1).map((star, idx) => {
+                      const next = CASSIOPEIA_STARS[idx + 1];
+                      const draw = getSegmentDraw(idx);
+                      if (draw <= 0.005) return null;
+
+                      return (
+                        <line
+                          key={`lit-${star.id}`}
+                          x1={star.x}
+                          y1={star.y}
+                          x2={next.x}
+                          y2={next.y}
+                          pathLength={1}
+                          strokeDasharray={1}
+                          strokeDashoffset={1 - draw}
+                          stroke={next.isNorthStar ? "#FFD2AD" : "#DCE7FF"}
+                          strokeWidth="0.58"
+                          strokeLinecap="round"
+                          filter="url(#cassiopeia-glow)"
+                        />
+                      );
+                    })}
+                  </svg>
+
+                  {/* 5 Luminous Cassiopeia Star Nodes */}
+                  {CASSIOPEIA_STARS.map((star, idx) => {
+                    const isLit = getStarLit(idx);
+                    const isCurrent = displayedIdx === idx;
+                    const warm = Boolean(star.isNorthStar);
+
+                    return (
+                      <button
+                        key={star.id}
+                        type="button"
+                        onClick={() => handleStarClick(idx)}
+                        style={{
+                          left: `${star.x}%`,
+                          top: `${(star.y / 64) * 100}%`,
+                        }}
+                        aria-label={`${star.starName}: ${star.title}`}
+                        className="group absolute -translate-x-1/2 -translate-y-1/2 p-4 focus:outline-none"
+                      >
+                        {/* Outer blue/amber radial bloom (matches Cassiopeia photo glow) */}
                         <span
-                          className={`text-sm font-bold ${
-                            step.isNorthStar && active
-                              ? "text-[#FFB27A]"
-                              : active
-                              ? "text-[#F4F7FF]"
-                              : "text-[#AEB9D2]"
+                          aria-hidden="true"
+                          className={`pointer-events-none absolute left-1/2 top-1/2 rounded-full transition-all duration-500 ${
+                            isCurrent ? "cosmos-star-pulse" : "-translate-x-1/2 -translate-y-1/2"
+                          }`}
+                          style={{
+                            width: isCurrent ? "62px" : isLit ? "42px" : "20px",
+                            height: isCurrent ? "62px" : isLit ? "42px" : "20px",
+                            background: warm
+                              ? isLit || isCurrent
+                                ? "radial-gradient(circle, rgba(255,190,130,0.9) 0%, rgba(242,118,27,0.48) 38%, transparent 72%)"
+                                : "radial-gradient(circle, rgba(255,178,122,0.28) 0%, transparent 70%)"
+                              : isLit || isCurrent
+                              ? "radial-gradient(circle, rgba(244,247,255,0.95) 0%, rgba(93,135,255,0.52) 40%, transparent 74%)"
+                              : "radial-gradient(circle, rgba(158,180,255,0.24) 0%, transparent 70%)",
+                          }}
+                        />
+
+                        {/* Crisp white-hot star core */}
+                        <span
+                          className={`relative block rounded-full transition-all duration-300 ${
+                            warm
+                              ? isCurrent
+                                ? "h-3.5 w-3.5 bg-[#FFF4E8] shadow-[0_0_16px_#F2761B]"
+                                : isLit
+                                ? "h-2.5 w-2.5 bg-[#FFB27A]"
+                                : "h-2 w-2 bg-[#FFB27A]/40 group-hover:bg-[#FFB27A]"
+                              : isCurrent
+                              ? "h-3.5 w-3.5 bg-white shadow-[0_0_16px_#8FB0FF]"
+                              : isLit
+                              ? "h-2.5 w-2.5 bg-[#EAF0FF]"
+                              : "h-2 w-2 bg-[#9EB4FF]/35 group-hover:bg-[#8FB0FF]"
+                          }`}
+                        />
+
+                        {/* Constellation Star Label */}
+                        <span
+                          className={`pointer-events-none absolute left-1/2 whitespace-nowrap text-[11px] font-semibold tracking-wide transition-all duration-300 -translate-x-1/2 ${
+                            idx === 3 ? "top-8" : "-top-2"
+                          } ${
+                            warm
+                              ? isCurrent || isLit
+                                ? "text-[#FFB27A]"
+                                : "text-[#FFB27A]/45"
+                              : isCurrent
+                              ? "text-[#8FB0FF]"
+                              : isLit
+                              ? "text-[#F4F7FF]/90"
+                              : "text-[#AEB9D2]/40 group-hover:text-[#AEB9D2]"
                           }`}
                         >
-                          {step.title}
+                          {star.shortLabel}
                         </span>
-                      </div>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {/* "Learn more v" cue under docked Cassiopeia */}
+                {isDocked && (
+                  <div
+                    className="mt-4 flex flex-wrap items-center justify-center gap-4 text-xs lg:justify-start lg:pl-8"
+                    style={{ opacity: dockT }}
+                  >
+                    <Link
+                      href="/leaderboard"
+                      className="inline-flex items-center gap-1.5 font-semibold text-[#FFB27A] hover:underline"
+                    >
+                      <Flame className="h-3.5 w-3.5" />
+                      Buka Season Leaderboard
+                    </Link>
+                    <button
+                      type="button"
+                      onClick={scrollToCapabilities}
+                      className="inline-flex items-center gap-1 font-medium text-[#8FB0FF] hover:text-[#F4F7FF]"
+                    >
+                      Detail aturan
+                      <ChevronDown className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                )}
+              </div>
+
+              {/* STAGES 1–5 FLOATING CALLOUT (Frameless in open sky, alternates left/right) */}
+              {calloutEnvelope > 0.02 && (
+                <div
+                  className="pointer-events-none absolute inset-x-0 bottom-8 z-20 mx-auto max-w-5xl px-4 sm:bottom-12"
+                  style={{ opacity: calloutEnvelope }}
+                >
+                  <div
+                    className={`flex items-start gap-4 ${
+                      activeStar.align === "right"
+                        ? "md:ml-auto md:max-w-lg md:flex-row-reverse md:text-right"
+                        : "md:mr-auto md:max-w-lg"
+                    }`}
+                  >
+                    {/* Glowing beacon dot + horizontal hairline */}
+                    <div className="mt-2.5 hidden shrink-0 items-center md:flex">
+                      <span
+                        className={`h-2.5 w-2.5 rounded-full ${
+                          activeStar.isNorthStar
+                            ? "bg-[#F2761B] shadow-[0_0_14px_#F2761B]"
+                            : "bg-[#8FB0FF] shadow-[0_0_14px_#8FB0FF]"
+                        }`}
+                      />
+                      <span
+                        className={`h-px w-10 ${
+                          activeStar.isNorthStar
+                            ? "bg-gradient-to-r from-[#F2761B]/70 to-transparent"
+                            : "bg-gradient-to-r from-[#8FB0FF]/70 to-transparent"
+                        }`}
+                      />
                     </div>
-                    {active && (
-                      <p className="mt-1.5 pl-6 text-xs leading-relaxed text-[#AEB9D2]">
-                        {step.description}
+
+                    <div className="space-y-2">
+                      <div
+                        className={`inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider ${
+                          activeStar.isNorthStar
+                            ? "text-[#FFB27A]"
+                            : "text-[#8FB0FF]"
+                        }`}
+                      >
+                        {renderStarIcon(activeStar.icon, activeStar.isNorthStar)}
+                        <span>{activeStar.subtitle}</span>
+                      </div>
+                      <h2 className="text-2xl font-bold tracking-[-0.025em] text-[#F4F7FF] sm:text-3xl">
+                        {activeStar.title}
+                      </h2>
+                      <p className="text-sm leading-relaxed text-[#AEB9D2] sm:text-base">
+                        {activeStar.description}
                       </p>
-                    )}
-                  </button>
-                );
-              })}
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* STAGE 6: DOCKED RIGHT-HAND INTERACTIVE LIST (Frameless fansky-rail) */}
+              <div
+                className="tour-explorer-panel mt-6 lg:mt-0 lg:pl-8"
+                style={
+                  {
+                    "--dock-t": dockT,
+                    opacity: dockT,
+                    transform: `translate3d(${(1 - dockT) * 32}px, 0, 0)`,
+                    pointerEvents: dockT < 0.3 ? "none" : "auto",
+                    display: dockT < 0.02 ? "none" : "block",
+                  } as CSSProperties
+                }
+              >
+                <div className="mb-4 text-xs font-bold uppercase tracking-wider text-[#8FB0FF]">
+                  5 Bintang Cassiopeia · Klik untuk Detail
+                </div>
+                <ul className="space-y-2.5">
+                  {CASSIOPEIA_STARS.map((star, idx) => {
+                    const active = dockSelectedIdx === idx;
+                    return (
+                      <li key={star.id}>
+                        <button
+                          type="button"
+                          onClick={() => setDockSelectedIdx(idx)}
+                          data-active={active}
+                          className={`fansky-rail w-full px-4 py-3 text-left transition-all ${
+                            star.isNorthStar ? "fansky-rail-warm" : ""
+                          } ${
+                            active
+                              ? "bg-white/[0.03]"
+                              : "bg-transparent hover:bg-white/[0.02]"
+                          }`}
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="inline-flex items-center gap-2.5">
+                              {renderStarIcon(star.icon, star.isNorthStar)}
+                              <span
+                                className={`text-sm font-bold ${
+                                  star.isNorthStar && active
+                                    ? "text-[#FFB27A]"
+                                    : active
+                                    ? "text-[#F4F7FF]"
+                                    : "text-[#AEB9D2]"
+                                }`}
+                              >
+                                {star.title}
+                              </span>
+                            </span>
+                            <span className="font-mono text-[10px] text-[#AEB9D2]/60">
+                              {star.starName}
+                            </span>
+                          </div>
+                          {active && (
+                            <p className="mt-1.5 pl-6 text-xs leading-relaxed text-[#AEB9D2]">
+                              {star.description}
+                            </p>
+                          )}
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
             </div>
           </div>
         </div>
-      </section>
+      </div>
 
-      {/* Capabilities / Rules 3-Column Grid (Frameless Left-Rail Style) */}
-      <section className="mx-auto max-w-7xl border-t border-white/[0.08] px-4 py-20 sm:px-6">
+      {/* =====================================================================
+          SECTION 2: POST-LAUNCH / RULES 3-COLUMN FRAMELESS CAPABILITIES
+          ===================================================================== */}
+      <section
+        id="capabilities"
+        className="mx-auto max-w-7xl border-t border-white/[0.08] px-4 py-24 sm:px-8"
+      >
         <div className="max-w-2xl space-y-3">
-          <h2 className="text-3xl font-bold tracking-[-0.025em] text-[#F4F7FF] sm:text-4xl">
+          <h2 className="text-3xl font-bold tracking-[-0.025em] text-[#F4F7FF] sm:text-[40px] sm:leading-[1.15]">
             Dibuat khusus untuk alur berkarya GA Inari
           </h2>
           <p className="text-sm leading-relaxed text-[#AEB9D2] sm:text-base">
-            Bukan sekadar galeri upload biasa — setiap mekanik menjaga keadilan
-            voting, orisinalitas karya, dan konsistensi poin musim.
+            Setiap fase edisi dirancang supaya fokus utamanya tetap ilustrasi —
+            adil, transparan, dan terarsip rapi.
           </p>
         </div>
 
-        <div className="mt-12 grid grid-cols-1 gap-10 md:grid-cols-3">
+        <div className="mt-14 grid grid-cols-1 gap-10 md:grid-cols-3">
           <div className="space-y-5">
             <h3 className="text-sm font-bold tracking-wide text-[#8FB0FF]">
-              Blind Vault & Kualitas
+              Blind Vault &amp; Kualitas
             </h3>
             <ul className="space-y-5">
               <li className="fansky-rail pl-4">
@@ -431,14 +689,14 @@ export default function TourPage() {
                   Arsip Lossless Asli
                 </h4>
                 <p className="mt-1 text-sm leading-relaxed text-[#AEB9D2]">
-                  Grid memakai WebP ringan, sedangkan Lightbox & tombol Download
-                  selalu menyajikan file resolusi asli tanpa re-encode.
+                  Grid memakai WebP ringan, sedangkan Lightbox &amp; tombol
+                  Download selalu menyajikan file resolusi asli tanpa re-encode.
                 </p>
               </li>
               <li className="fansky-rail pl-4">
                 <h4 className="inline-flex items-center gap-2 text-base font-bold text-[#F4F7FF]">
                   <EyeOff className="h-4 w-4 text-[#8FB0FF]" />
-                  Mode Anonim & Segel Submit
+                  Mode Anonim &amp; Segel Submit
                 </h4>
                 <p className="mt-1 text-sm leading-relaxed text-[#AEB9D2]">
                   Karya terkunci sampai tenggat submission berakhir dan nama
@@ -478,7 +736,7 @@ export default function TourPage() {
 
           <div className="space-y-5">
             <h3 className="text-sm font-bold tracking-wide text-[#8FB0FF]">
-              Musim & Leaderboard
+              Musim &amp; Leaderboard
             </h3>
             <ul className="space-y-5">
               <li className="fansky-rail pl-4">
@@ -494,7 +752,7 @@ export default function TourPage() {
               <li className="fansky-rail pl-4">
                 <h4 className="inline-flex items-center gap-2 text-base font-bold text-[#F4F7FF]">
                   <Trophy className="h-4 w-4 text-[#FFB27A]" />
-                  Podium & Tie-Breaker Transparan
+                  Podium &amp; Tie-Breaker Transparan
                 </h4>
                 <p className="mt-1 text-sm leading-relaxed text-[#AEB9D2]">
                   Menampilkan total DTI yang diikuti, perolehan podium, dan total
@@ -506,27 +764,35 @@ export default function TourPage() {
         </div>
       </section>
 
-      {/* Closing Cosmic Spiral CTA */}
-      <section className="relative overflow-hidden border-t border-white/[0.08] px-4 py-28 text-center sm:px-6">
+      {/* =====================================================================
+          SECTION 3: 3D-TILTED SPIRAL GALAXY CLOSING CTA
+          ===================================================================== */}
+      <section className="cosmos-starfield relative overflow-hidden border-t border-white/[0.08] px-4 py-32 text-center sm:px-6">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2"
+          style={{
+            transform: "translate(-50%, -50%) perspective(900px) rotateX(68deg)",
+          }}
         >
-          <div className="cosmos-spin-slow h-[420px] w-[420px] rounded-full bg-[conic-gradient(from_0deg,rgba(242,118,27,0.28),rgba(93,135,255,0.2),transparent_65%,rgba(242,118,27,0.22))] blur-2xl" />
+          <div className="cosmos-spin-slow relative h-[520px] w-[520px] rounded-full">
+            <div className="absolute inset-0 rounded-full bg-[conic-gradient(from_0deg,rgba(242,118,27,0.34),rgba(93,135,255,0.22),transparent_42%,rgba(242,118,27,0.26),rgba(143,176,255,0.24),transparent_88%)] blur-2xl" />
+            <div className="absolute inset-20 rounded-full bg-[radial-gradient(circle,rgba(255,190,130,0.65)_0%,rgba(242,118,27,0.35)_34%,transparent_70%)] blur-xl" />
+          </div>
         </div>
 
         <div className="relative mx-auto max-w-2xl space-y-6">
-          <h2 className="text-3xl font-bold tracking-[-0.025em] text-[#F4F7FF] sm:text-5xl">
-            Siap ikut edisi DTI berikutnya?
+          <h2 className="text-3xl font-bold tracking-[-0.025em] text-[#F4F7FF] sm:text-[44px] sm:leading-[1.15]">
+            Siap setor ilustrasi terbaikmu di edisi ini?
           </h2>
           <p className="text-sm text-[#AEB9D2] sm:text-base">
-            Buka Active Edition buat lihat prompt yang sedang berjalan, atau cek
-            klasemen musim di Season Leaderboard.
+            Buka Active Edition untuk lihat prompt yang sedang berjalan, atau
+            cek posisi klasemen di Season Leaderboard.
           </p>
           <div className="flex flex-wrap items-center justify-center gap-3.5 pt-2">
             <Link
               href="/"
-              className="inline-flex items-center gap-2 rounded-[17.5px] bg-[#F2761B] px-9 py-3.5 text-base font-semibold text-[#070B18] transition-colors hover:bg-[#ff852d]"
+              className="inline-flex items-center gap-2 rounded-[17.5px] bg-[#F2761B] px-10 py-3.5 text-base font-semibold text-[#070B18] transition-colors hover:bg-[#ff852d]"
             >
               Masuk Active Edition
               <ArrowRight className="h-4 w-4" />

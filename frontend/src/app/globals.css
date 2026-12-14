@@ -30,32 +30,67 @@
 html {
   color-scheme: dark;
   background-color: #070B18;
-  scroll-behavior: smooth;
+}
+
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+.lenis.lenis-stopped {
+  overflow: clip;
 }
 
 body {
   background-color: #070B18;
   color: #F4F7FF;
   font-family: var(--font-sans);
-  overflow-x: hidden;
+  overflow-x: clip;
   background-image:
     radial-gradient(ellipse 68% 45% at 15% -5%, rgba(93, 135, 255, 0.13), transparent 70%),
     radial-gradient(ellipse 55% 40% at 88% 8%, rgba(242, 118, 27, 0.08), transparent 70%);
 }
 
-/* Pure CSS multi-layered twinkling starfield inspired by celestial galleries */
+/* Multi-layered cosmic starfield */
 .cosmos-starfield {
   background-image:
-    radial-gradient(1.2px 1.2px at 12% 18%, rgba(244, 247, 255, 0.72) 50%, transparent 100%),
-    radial-gradient(1px 1px at 28% 72%, rgba(207, 224, 255, 0.55) 50%, transparent 100%),
-    radial-gradient(1.4px 1.4px at 44% 26%, rgba(255, 226, 200, 0.65) 50%, transparent 100%),
-    radial-gradient(0.9px 0.9px at 61% 84%, rgba(244, 247, 255, 0.5) 50%, transparent 100%),
-    radial-gradient(1.3px 1.3px at 76% 32%, rgba(207, 224, 255, 0.7) 50%, transparent 100%),
-    radial-gradient(1px 1px at 89% 64%, rgba(255, 226, 200, 0.55) 50%, transparent 100%),
-    radial-gradient(1.1px 1.1px at 18% 48%, rgba(143, 176, 255, 0.45) 50%, transparent 100%),
-    radial-gradient(0.8px 0.8px at 54% 58%, rgba(244, 247, 255, 0.42) 50%, transparent 100%),
-    radial-gradient(1.2px 1.2px at 93% 14%, rgba(244, 247, 255, 0.62) 50%, transparent 100%);
-  background-size: 460px 420px;
+    radial-gradient(1.2px 1.2px at 12% 18%, rgba(244, 247, 255, 0.78) 50%, transparent 100%),
+    radial-gradient(1px 1px at 28% 72%, rgba(207, 224, 255, 0.58) 50%, transparent 100%),
+    radial-gradient(1.4px 1.4px at 44% 26%, rgba(255, 226, 200, 0.68) 50%, transparent 100%),
+    radial-gradient(0.9px 0.9px at 61% 84%, rgba(244, 247, 255, 0.52) 50%, transparent 100%),
+    radial-gradient(1.3px 1.3px at 76% 32%, rgba(207, 224, 255, 0.72) 50%, transparent 100%),
+    radial-gradient(1px 1px at 89% 64%, rgba(255, 226, 200, 0.58) 50%, transparent 100%),
+    radial-gradient(1.1px 1.1px at 18% 48%, rgba(143, 176, 255, 0.48) 50%, transparent 100%),
+    radial-gradient(0.8px 0.8px at 54% 58%, rgba(244, 247, 255, 0.45) 50%, transparent 100%),
+    radial-gradient(1.2px 1.2px at 93% 14%, rgba(244, 247, 255, 0.65) 50%, transparent 100%),
+    radial-gradient(1px 1px at 7% 86%, rgba(207, 224, 255, 0.5) 50%, transparent 100%),
+    radial-gradient(1.2px 1.2px at 68% 12%, rgba(255, 226, 200, 0.6) 50%, transparent 100%),
+    radial-gradient(0.9px 0.9px at 36% 91%, rgba(244, 247, 255, 0.48) 50%, transparent 100%);
+  background-size: 420px 380px;
+}
+
+@keyframes star-twinkle {
+  0%, 100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 0.9;
+  }
+}
+
+.cosmos-twinkle {
+  background-image:
+    radial-gradient(1.5px 1.5px at 22% 33%, rgba(244, 247, 255, 0.9) 50%, transparent 100%),
+    radial-gradient(1.2px 1.2px at 72% 24%, rgba(143, 176, 255, 0.85) 50%, transparent 100%),
+    radial-gradient(1.4px 1.4px at 52% 76%, rgba(255, 178, 122, 0.8) 50%, transparent 100%),
+    radial-gradient(1.1px 1.1px at 84% 78%, rgba(244, 247, 255, 0.85) 50%, transparent 100%),
+    radial-gradient(1.3px 1.3px at 14% 74%, rgba(207, 224, 255, 0.8) 50%, transparent 100%);
+  background-size: 520px 460px;
+  animation: star-twinkle 6s ease-in-out infinite;
 }
 
 /* Signature frameless curved-left-rail block */
@@ -85,7 +120,43 @@ body {
 }
 
 .cosmos-spin-slow {
-  animation: cosmos-spin-slow 48s linear infinite;
+  animation: cosmos-spin-slow 46s linear infinite;
+}
+
+@keyframes star-pulse {
+  0%, 100% {
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 0.95;
+  }
+  50% {
+    transform: translate(-50%, -50%) scale(1.22);
+    opacity: 1;
+  }
+}
+
+.cosmos-star-pulse {
+  animation: star-pulse 2.6s ease-in-out infinite;
+}
+
+.tour-constellation-stage {
+  width: 100%;
+  margin-inline: auto;
+}
+
+.tour-explorer-panel {
+  width: 100%;
+}
+
+@media (min-width: 1024px) {
+  .tour-constellation-stage {
+    width: calc(100% - var(--dock-t, 0) * 46%);
+    margin-inline: 0;
+  }
+
+  .tour-explorer-panel {
+    width: calc(var(--dock-t, 0) * 46%);
+    overflow: hidden;
+  }
 }
 
 /* Subtle midnight scrollbar */
