@@ -186,25 +186,65 @@ export default function HomePage() {
   useEffect(() => {
     let rafId = 0;
     let lastProgress = -1;
+    let lastCommitTime = 0;
+    let trackTop = 0;
+    let scrollable = 1;
 
-    const updateProgress = () => {
+    // Cap scroll-driven React updates to ~60fps (16ms) so 120Hz/144Hz mobile
+    // screens never burn CPU/GPU re-rendering the entire tour 120+ times/sec.
+    const MIN_FRAME_MS = 1000 / 60;
+
+    const measure = () => {
       const track = trackRef.current;
-      if (track) {
-        const rect = track.getBoundingClientRect();
-        const scrollable = Math.max(1, track.offsetHeight - window.innerHeight);
-        const nextProgress = clamp(-rect.top / scrollable);
-        if (Math.abs(nextProgress - lastProgress) > 0.00025) {
-          lastProgress = nextProgress;
-          setProgress(nextProgress);
-        }
-      }
-      rafId = requestAnimationFrame(updateProgress);
+      if (!track) return;
+      const rect = track.getBoundingClientRect();
+      trackTop = window.scrollY + rect.top;
+      scrollable = Math.max(1, track.offsetHeight - window.innerHeight);
     };
 
-    rafId = requestAnimationFrame(updateProgress);
+    const computeAndCommit = (now: number) => {
+      rafId = 0;
+      const nextProgress = clamp((window.scrollY - trackTop) / scrollable);
+      if (Math.abs(nextProgress - lastProgress) <= 0.0004) return;
+
+      if (now - lastCommitTime < MIN_FRAME_MS) {
+        // Defer one frame until the 60fps window elapses so the final resting scroll position always settles.
+        rafId = requestAnimationFrame(computeAndCommit);
+        return;
+      }
+
+      lastCommitTime = now;
+      lastProgress = nextProgress;
+      setProgress(nextProgress);
+    };
+
+    const scheduleUpdate = () => {
+      if (rafId !== 0) return;
+      rafId = requestAnimationFrame(computeAndCommit);
+    };
+
+    const onResize = () => {
+      measure();
+      scheduleUpdate();
+    };
+
+    measure();
+    scheduleUpdate();
+
+    window.addEventListener("scroll", scheduleUpdate, { passive: true });
+    window.addEventListener("resize", onResize, { passive: true });
+
+    let resizeObserver: ResizeObserver | null = null;
+    if (typeof ResizeObserver !== "undefined" && trackRef.current) {
+      resizeObserver = new ResizeObserver(onResize);
+      resizeObserver.observe(trackRef.current);
+    }
 
     return () => {
-      cancelAnimationFrame(rafId);
+      window.removeEventListener("scroll", scheduleUpdate);
+      window.removeEventListener("resize", onResize);
+      resizeObserver?.disconnect();
+      if (rafId !== 0) cancelAnimationFrame(rafId);
     };
   }, []);
 
@@ -325,11 +365,11 @@ export default function HomePage() {
     <div className="bg-[#070B18] text-[#F4F7FF]">
       {/* UNIFIED STICKY COSMIC STORYTELLING TRACK */}
       <div ref={trackRef} className="relative h-[560vh] w-full bg-[#070B18]">
-        <div className="sticky top-[106px] h-[calc(100vh-106px)] w-full overflow-hidden md:top-[68px] md:h-[calc(100vh-68px)]">
+        <div className="tour-stage-contain sticky top-[106px] h-[calc(100vh-106px)] w-full overflow-hidden md:top-[68px] md:h-[calc(100vh-68px)]">
           {/* Parallax starfields */}
           <div
             aria-hidden="true"
-            className="cosmos-starfield pointer-events-none absolute -inset-y-28 -inset-x-10"
+            className="cosmos-starfield pointer-events-none absolute -inset-y-28 -inset-x-10 will-change-transform"
             style={{
               transform: `translate3d(${-progress * 18}px, ${-progress * 96}px, 0)`,
             }}
@@ -337,18 +377,14 @@ export default function HomePage() {
           <div
             aria-hidden="true"
             className="cosmos-twinkle pointer-events-none absolute -inset-y-28 -inset-x-10"
-            style={{
-              transform: `translate3d(${progress * 14}px, ${-progress * 155}px, 0)`,
-            }}
           />
 
-          {/* Continuous Cool & Warm Nebula Crossfade */}
+          {/* Continuous Cool & Warm Nebula Crossfade (opacity-only, zero transform repaint) */}
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-0"
             style={{
               opacity: coolNebulaOpacity,
-              transform: `translate3d(${-progress * 26}px, ${-progress * 30}px, 0)`,
               background:
                 "radial-gradient(ellipse 60% 50% at 48% 34%, rgba(93,135,255,0.18), transparent 68%), radial-gradient(ellipse 46% 42% at 18% 68%, rgba(73,190,255,0.09), transparent 70%)",
             }}
@@ -358,7 +394,6 @@ export default function HomePage() {
             className="pointer-events-none absolute inset-0"
             style={{
               opacity: warmNebulaOpacity,
-              transform: `translate3d(${progress * 20}px, ${-progress * 22}px, 0)`,
               background:
                 "radial-gradient(ellipse 52% 48% at 74% 38%, rgba(242,118,27,0.17), transparent 66%), radial-gradient(ellipse 46% 42% at 24% 44%, rgba(93,135,255,0.12), transparent 72%)",
             }}
@@ -454,13 +489,12 @@ export default function HomePage() {
               {cassiopeiaArtBlend > 0.004 && (
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute left-[49%] top-[44%] h-[72%] max-h-[580px] max-w-[78%] aspect-square select-none"
+                  className="pointer-events-none absolute left-[49%] top-[44%] h-[72%] max-h-[580px] max-w-[78%] aspect-square select-none will-change-transform"
                   style={{
                     opacity: cassiopeiaArtBlend * 0.34,
                     transform: `translate3d(-50%, -50%, 0) rotate(-8deg) scale(${
                       0.95 + cassiopeiaArtBlend * 0.05
                     })`,
-                    filter: "drop-shadow(0 0 22px rgba(143, 176, 255, 0.16))",
                   }}
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -613,12 +647,8 @@ export default function HomePage() {
                             ? "#FFFFFF"
                             : "rgba(158,180,255,0.45)",
                           boxShadow: warm
-                            ? `0 0 ${12 + m.highlightLevel * 12}px rgba(242,118,27,${
-                                0.35 + m.litLevel * 0.55
-                              })`
-                            : `0 0 ${12 + m.highlightLevel * 12}px rgba(143,176,255,${
-                                0.3 + m.litLevel * 0.55
-                              })`,
+                            ? "0 0 14px rgba(242,118,27,0.75)"
+                            : "0 0 14px rgba(143,176,255,0.7)",
                         }}
                       />
                     </span>
@@ -833,7 +863,7 @@ export default function HomePage() {
       {/* SECTION 2: CRISP 3-COLUMN RULES */}
       <section
         id="capabilities"
-        className="mx-auto max-w-7xl border-t border-white/[0.08] px-4 py-24 sm:px-8"
+        className="section-lazy-paint mx-auto max-w-7xl border-t border-white/[0.08] px-4 py-24 sm:px-8"
       >
         <div className="max-w-xl space-y-2.5">
           <h2 className="text-3xl font-bold tracking-[-0.025em] text-[#F4F7FF] sm:text-[40px] sm:leading-[1.15]">
@@ -947,17 +977,27 @@ export default function HomePage() {
       </section>
 
       {/* SECTION 3: 3D-TILTED SPIRAL GALAXY CLOSING CTA */}
-      <section className="cosmos-starfield relative overflow-hidden border-t border-white/[0.08] px-4 py-32 text-center sm:px-6">
+      <section className="section-lazy-paint cosmos-starfield relative overflow-hidden border-t border-white/[0.08] px-4 py-32 text-center sm:px-6">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2"
+          className="pointer-events-none absolute left-1/2 top-1/2"
           style={{
             transform: "translate(-50%, -50%) perspective(900px) rotateX(68deg)",
           }}
         >
-          <div className="cosmos-spin-slow relative h-[520px] w-[520px] rounded-full">
-            <div className="absolute inset-0 rounded-full bg-[conic-gradient(from_0deg,rgba(242,118,27,0.34),rgba(93,135,255,0.22),transparent_42%,rgba(242,118,27,0.26),rgba(143,176,255,0.24),transparent_88%)] blur-2xl" />
-            <div className="absolute inset-20 rounded-full bg-[radial-gradient(circle,rgba(255,190,130,0.65)_0%,rgba(242,118,27,0.35)_34%,transparent_70%)] blur-xl" />
+          <div className="cosmos-spin-slow relative h-[480px] w-[480px] rounded-full">
+            <div
+              className="absolute inset-0 rounded-full"
+              style={{
+                background:
+                  "conic-gradient(from 0deg, rgba(242,118,27,0.28), rgba(93,135,255,0.18), transparent 42%, rgba(242,118,27,0.22), rgba(143,176,255,0.20), transparent 88%)",
+                WebkitMaskImage:
+                  "radial-gradient(circle, black 28%, rgba(0,0,0,0.45) 54%, transparent 72%)",
+                maskImage:
+                  "radial-gradient(circle, black 28%, rgba(0,0,0,0.45) 54%, transparent 72%)",
+              }}
+            />
+            <div className="absolute inset-16 rounded-full bg-[radial-gradient(circle,rgba(255,190,130,0.52)_0%,rgba(242,118,27,0.26)_36%,transparent_72%)]" />
           </div>
         </div>
 

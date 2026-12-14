@@ -50,7 +50,12 @@ export function SmoothScrollProvider({ children }: { children: ReactNode }) {
     const prefersReducedMotion = window.matchMedia(
       "(prefers-reduced-motion: reduce)"
     ).matches;
-    if (prefersReducedMotion) return;
+    // Touch-only devices already have native GPU momentum scrolling;
+    // skipping Lenis avoids an unnecessary 120Hz rAF loop on mobile.
+    const isTouchOnly = window.matchMedia(
+      "(pointer: coarse) and (hover: none)"
+    ).matches;
+    if (prefersReducedMotion || isTouchOnly) return;
 
     const lenis = new Lenis({
       duration: 1.15,
@@ -58,18 +63,11 @@ export function SmoothScrollProvider({ children }: { children: ReactNode }) {
       smoothWheel: true,
       wheelMultiplier: 0.9,
       touchMultiplier: 1.15,
+      autoRaf: true,
     });
     lenisRef.current = lenis;
 
-    let rafId = 0;
-    const raf = (time: number) => {
-      lenis.raf(time);
-      rafId = requestAnimationFrame(raf);
-    };
-    rafId = requestAnimationFrame(raf);
-
     return () => {
-      cancelAnimationFrame(rafId);
       lenis.destroy();
       lenisRef.current = null;
     };

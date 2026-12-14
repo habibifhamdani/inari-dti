@@ -91,6 +91,22 @@ body {
     radial-gradient(1.3px 1.3px at 14% 74%, rgba(207, 224, 255, 0.8) 50%, transparent 100%);
   background-size: 520px 460px;
   animation: star-twinkle 6s ease-in-out infinite;
+  will-change: opacity;
+}
+
+@media (pointer: coarse) and (hover: none) {
+  .cosmos-twinkle {
+    animation: none;
+    opacity: 0.72;
+  }
+
+  .cosmos-star-pulse {
+    animation: none;
+  }
+
+  .cosmos-spin-slow {
+    animation-duration: 90s;
+  }
 }
 
 /* Signature frameless curved-left-rail block */
@@ -121,6 +137,7 @@ body {
 
 .cosmos-spin-slow {
   animation: cosmos-spin-slow 46s linear infinite;
+  will-change: transform;
 }
 
 @keyframes star-pulse {
@@ -142,6 +159,16 @@ body {
   transform: translate3d(0, calc(var(--dock-t, 0) * -2%), 0)
     scale(calc(1 - var(--dock-t, 0) * 0.45));
   transform-origin: 50% 9%;
+  will-change: transform;
+}
+
+.tour-stage-contain {
+  contain: layout paint;
+}
+
+.section-lazy-paint {
+  content-visibility: auto;
+  contain-intrinsic-size: 1px 640px;
 }
 
 .no-scrollbar {
