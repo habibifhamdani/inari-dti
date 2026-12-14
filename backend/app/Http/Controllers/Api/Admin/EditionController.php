@@ -66,6 +66,7 @@ class EditionController extends Controller
         }
 
         $this->syncPrimaryReferenceImage($edition);
+        LeaderboardService::clearCache();
 
         return response()->json([
             'message' => 'Edisi DTI berhasil dibuat.',
@@ -154,6 +155,8 @@ class EditionController extends Controller
         if ($pathsToDelete !== []) {
             $storage->deletePaths(array_values(array_unique($pathsToDelete)));
         }
+
+        LeaderboardService::clearCache();
 
         return response()->json([
             'message' => 'Edisi DTI berhasil diperbarui.',

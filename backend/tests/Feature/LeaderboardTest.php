@@ -262,4 +262,71 @@ class LeaderboardTest extends TestCase
             ->assertJsonPath('meta.completed_editions_count', 0)
             ->assertJsonCount(0, 'entries');
     }
+
+    public function test_all_time_leaderboard_refreshes_immediately_after_admin_edition_status_toggle(): void
+    {
+        LeaderboardService::clearCache();
+
+        $admin = User::factory()->create(['role' => UserRole::Admin]);
+        $artist = User::factory()->create(['name' => 'Toggle Artist']);
+        $voter = User::factory()->create(['name' => 'Voter']);
+
+        $edition = DtiEdition::query()->create([
+            'title' => 'Toggle Edition',
+            'slug' => 'dti-test-toggle',
+            'prompt' => 'Test prompt.',
+            'status' => EditionStatus::Completed,
+            'submission_deadline' => '2026-11-10 10:00:00',
+            'voting_deadline' => '2026-11-20 10:00:00',
+        ]);
+
+        $sub = Submission::query()->create([
+            'edition_id' => $edition->id,
+            'user_id' => $artist->id,
+            'image_url' => 'https://cdn.example.com/toggle.png',
+            'thumbnail_url' => 'https://cdn.example.com/toggle.webp',
+            'image_path' => 'editions/99/submissions/1/toggle.png',
+            'thumbnail_path' => 'editions/99/thumbnails/1/toggle.webp',
+        ]);
+
+        Vote::query()->create([
+            'edition_id' => $edition->id,
+            'voter_id' => $voter->id,
+            'submission_id' => $sub->id,
+            'tier_points' => 5,
+        ]);
+
+        // 1. Move completed -> draft via admin update endpoint
+        $this->actingAs($admin)
+            ->putJson("/api/admin/editions/{$edition->id}", [
+                'status' => EditionStatus::Draft->value,
+            ])
+            ->assertOk();
+
+        // 2. Prime "all" cache while edition is draft (empty)
+        $this->getJson('/api/leaderboard?period=all')
+            ->assertOk()
+            ->assertJsonPath('meta.completed_editions_count', 0)
+            ->assertJsonCount(0, 'entries');
+
+        // 3. Move draft -> completed via admin update endpoint
+        $this->actingAs($admin)
+            ->putJson("/api/admin/editions/{$edition->id}", [
+                'status' => EditionStatus::Completed->value,
+            ])
+            ->assertOk();
+
+        // 4. Both "all" and "2026-H2" must immediately show the artist
+        $this->getJson('/api/leaderboard?period=all')
+            ->assertOk()
+            ->assertJsonPath('meta.completed_editions_count', 1)
+            ->assertJsonCount(1, 'entries')
+            ->assertJsonPath('entries.0.user.name', 'Toggle Artist');
+
+        $this->getJson('/api/leaderboard?period=2026-H2')
+            ->assertOk()
+            ->assertJsonPath('meta.completed_editions_count', 1)
+            ->assertJsonCount(1, 'entries')
+            ->assertJsonPath('entries.0.user.name', 'Toggle Artist');
+    }
 }

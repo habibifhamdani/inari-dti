@@ -104,7 +104,8 @@ class LeaderboardService
     {
         $normalizedPeriod = self::normalizePeriod($period);
         $version = (int) Cache::get(self::CACHE_VERSION_KEY, 1);
-        $cacheKey = "inari:dti:leaderboard:v{$version}:{$normalizedPeriod}";
+        $fingerprint = $this->completedEditionsFingerprint();
+        $cacheKey = "inari:dti:leaderboard:v{$version}:{$fingerprint}:{$normalizedPeriod}";
 
         /** @var array{
          *     entries: array<int, array<string, mixed>>,
@@ -345,5 +346,22 @@ class LeaderboardService
             'completed_editions_count' => $filteredEditions->count(),
             'available_periods' => $availablePeriods,
         ];
+    }
+
+    /**
+     * Lightweight fingerprint of completed editions so cached periods (e.g. "all" vs "2026-H2")
+     * never go stale or diverge even if edition status/deadlines change outside clearCache().
+     */
+    private function completedEditionsFingerprint(): string
+    {
+        $stats = DtiEdition::query()
+            ->where('status', EditionStatus::Completed->value)
+            ->selectRaw('COUNT(*) as cnt, MAX(updated_at) as max_updated')
+            ->first();
+
+        $cnt = (int) ($stats?->getAttribute('cnt') ?? 0);
+        $maxUpdated = (string) ($stats?->getAttribute('max_updated') ?? 'none');
+
+        return md5("{$cnt}|{$maxUpdated}");
     }
 }
