@@ -12,12 +12,13 @@ import { Footer } from "@/components/Footer";
 import { Navbar } from "@/components/Navbar";
 import { SmoothScrollProvider } from "@/components/SmoothScrollProvider";
 import { AuthProvider } from "@/context/AuthContext";
+import { LocaleProvider } from "@/context/LocaleContext";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "INARI DTI · Divisi Gambar UKM Inari IPB",
+  title: "INARI DTI · Illustration Division · UKM Inari IPB",
   description:
-    "Platform ilustrasi tematik Draw to Impress, tiered voting anonim, dan Season Leaderboard Divisi Gambar UKM Inari IPB University.",
+    "Draw to Impress platform for Divisi Gambar (GA) UKM Inari IPB University — lossless art showcase, blind tiered voting, and season leaderboard.",
 };
 
 export default function RootLayout({
@@ -26,15 +27,17 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="id" className="h-full antialiased">
+    <html lang="en" className="h-full antialiased">
       <body className="flex min-h-full flex-col bg-[#070B18] text-[#F4F7FF]">
-        <AuthProvider>
-          <SmoothScrollProvider>
-            <Navbar />
-            <main className="flex-1">{children}</main>
-            <Footer />
-          </SmoothScrollProvider>
-        </AuthProvider>
+        <LocaleProvider>
+          <AuthProvider>
+            <SmoothScrollProvider>
+              <Navbar />
+              <main className="flex-1">{children}</main>
+              <Footer />
+            </SmoothScrollProvider>
+          </AuthProvider>
+        </LocaleProvider>
       </body>
     </html>
   );

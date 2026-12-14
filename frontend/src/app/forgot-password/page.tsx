@@ -3,9 +3,11 @@
 import Link from "next/link";
 import { useState } from "react";
 import { CheckCircle2, KeyRound, Loader2 } from "lucide-react";
+import { useLocale } from "@/context/LocaleContext";
 import { api, ApiError } from "@/lib/api";
 
 export default function ForgotPasswordPage() {
+  const { t } = useLocale();
   const [email, setEmail] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
@@ -23,7 +25,10 @@ export default function ForgotPasswordPage() {
       setError(
         err instanceof ApiError
           ? err.message
-          : "Gagal memproses permintaan reset password."
+          : t(
+              "Failed to process password reset request.",
+              "Gagal memproses permintaan reset password."
+            )
       );
     } finally {
       setSubmitting(false);
@@ -38,7 +43,10 @@ export default function ForgotPasswordPage() {
             Reset Password
           </h1>
           <p className="text-sm text-[#9CA3AF]">
-            Masukkan email terdaftar untuk menerima link reset password.
+            {t(
+              "Enter your registered email to receive a password reset link.",
+              "Masukkan email terdaftar untuk menerima link reset password."
+            )}
           </p>
         </div>
 
@@ -58,14 +66,14 @@ export default function ForgotPasswordPage() {
 
           <div>
             <label className="mb-1.5 block text-xs font-medium text-[#9CA3AF]">
-              Email Terdaftar
+              {t("Registered Email", "Email Terdaftar")}
             </label>
             <input
               type="email"
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="nama@apps.ipb.ac.id"
+              placeholder={t("name@apps.ipb.ac.id", "nama@apps.ipb.ac.id")}
               className="w-full rounded-xl border border-white/10 bg-[#0E1015] px-3.5 py-2.5 text-sm text-[#F3F4F6] placeholder-[#9CA3AF]/50 focus:border-white/30 focus:outline-none"
             />
           </div>
@@ -80,13 +88,13 @@ export default function ForgotPasswordPage() {
             ) : (
               <KeyRound className="h-4 w-4" />
             )}
-            Kirim Link Reset
+            {t("Send Reset Link", "Kirim Link Reset")}
           </button>
         </form>
 
         <p className="mt-6 text-center text-xs text-[#9CA3AF]">
           <Link href="/login" className="font-semibold text-[#F3F4F6] hover:underline">
-            Kembali ke Sign In
+            {t("Back to Sign In", "Kembali ke Sign In")}
           </Link>
         </p>
       </div>

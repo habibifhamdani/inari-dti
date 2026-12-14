@@ -4,9 +4,11 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import { CheckCircle2, KeyRound, Loader2 } from "lucide-react";
+import { useLocale } from "@/context/LocaleContext";
 import { api, ApiError } from "@/lib/api";
 
 function ResetPasswordForm() {
+  const { t } = useLocale();
   const searchParams = useSearchParams();
   const token = searchParams.get("token") ?? "";
   const initialEmail = searchParams.get("email") ?? "";
@@ -34,7 +36,9 @@ function ResetPasswordForm() {
       setMessage(res.message);
     } catch (err) {
       setError(
-        err instanceof ApiError ? err.message : "Gagal mereset password."
+        err instanceof ApiError
+          ? err.message
+          : t("Failed to reset password.", "Gagal mereset password.")
       );
     } finally {
       setSubmitting(false);
@@ -49,7 +53,10 @@ function ResetPasswordForm() {
             Set New Password
           </h1>
           <p className="text-sm text-[#9CA3AF]">
-            Buat password baru untuk akun INARI DTI kamu.
+            {t(
+              "Create a new password for your INARI DTI account.",
+              "Buat password baru untuk akun INARI DTI kamu."
+            )}
           </p>
         </div>
 
@@ -63,7 +70,7 @@ function ResetPasswordForm() {
               href="/login"
               className="inline-flex w-full items-center justify-center rounded-xl bg-[#F3F4F6] px-4 py-2.5 text-sm font-semibold text-[#0E1015] hover:bg-white"
             >
-              Sign In Sekarang
+              {t("Sign In Now", "Sign In Sekarang")}
             </Link>
           </div>
         ) : (
@@ -89,7 +96,7 @@ function ResetPasswordForm() {
 
             <div>
               <label className="mb-1.5 block text-xs font-medium text-[#9CA3AF]">
-                Password Baru (minimal 8 karakter)
+                {t("New Password (min. 8 characters)", "Password Baru (minimal 8 karakter)")}
               </label>
               <input
                 type="password"
@@ -103,7 +110,7 @@ function ResetPasswordForm() {
 
             <div>
               <label className="mb-1.5 block text-xs font-medium text-[#9CA3AF]">
-                Konfirmasi Password Baru
+                {t("Confirm New Password", "Konfirmasi Password Baru")}
               </label>
               <input
                 type="password"
@@ -125,7 +132,7 @@ function ResetPasswordForm() {
               ) : (
                 <KeyRound className="h-4 w-4" />
               )}
-              Simpan Password Baru
+              {t("Save New Password", "Simpan Password Baru")}
             </button>
           </form>
         )}

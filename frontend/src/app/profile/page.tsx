@@ -15,10 +15,12 @@ import {
 import { Avatar } from "@/components/Avatar";
 import { AvatarCropperModal } from "@/components/AvatarCropperModal";
 import { useAuth } from "@/context/AuthContext";
+import { useLocale } from "@/context/LocaleContext";
 import { api, ApiError } from "@/lib/api";
 
 export default function ProfilePage() {
   const { user, loading, refreshUser } = useAuth();
+  const { t } = useLocale();
 
   const [nameInput, setNameInput] = useState<string | null>(null);
   const [avatarFile, setAvatarFile] = useState<File | null>(null);
@@ -54,7 +56,10 @@ export default function ProfilePage() {
             Sign In Required
           </h1>
           <p className="mt-2 text-sm text-[#9CA3AF]">
-            Masuk terlebih dahulu untuk mengelola profil dan foto akunmu.
+            {t(
+              "Sign in first to manage your artist profile and avatar.",
+              "Masuk terlebih dahulu untuk mengelola profil dan foto akunmu."
+            )}
           </p>
           <Link
             href="/login"
@@ -76,11 +81,18 @@ export default function ProfilePage() {
     setError(null);
     if (!file) return;
     if (!["image/png", "image/jpeg", "image/webp"].includes(file.type)) {
-      setError("Format foto profil harus PNG, JPG, atau WEBP.");
+      setError(
+        t(
+          "Avatar format must be PNG, JPG, or WEBP.",
+          "Format foto profil harus PNG, JPG, atau WEBP."
+        )
+      );
       return;
     }
     if (file.size > 5 * 1024 * 1024) {
-      setError("Ukuran foto profil maksimal 5MB.");
+      setError(
+        t("Maximum avatar size is 5MB.", "Ukuran foto profil maksimal 5MB.")
+      );
       return;
     }
     setCropSource({
@@ -114,7 +126,9 @@ export default function ProfilePage() {
       setToast(res.message);
     } catch (err) {
       setError(
-        err instanceof ApiError ? err.message : "Gagal memperbarui profil."
+        err instanceof ApiError
+          ? err.message
+          : t("Failed to update profile.", "Gagal memperbarui profil.")
       );
     } finally {
       setSavingProfile(false);
@@ -139,7 +153,9 @@ export default function ProfilePage() {
       setToast(res.message);
     } catch (err) {
       setError(
-        err instanceof ApiError ? err.message : "Gagal memperbarui password."
+        err instanceof ApiError
+          ? err.message
+          : t("Failed to update password.", "Gagal memperbarui password.")
       );
     } finally {
       setSavingPassword(false);
@@ -153,7 +169,7 @@ export default function ProfilePage() {
           Artist Account Settings
         </div>
         <h1 className="mt-1 text-3xl font-extrabold tracking-tight text-[#F3F4F6]">
-          Profil & Keamanan Akun
+          {t("Profile & Account Security", "Profil & Keamanan Akun")}
         </h1>
       </div>
 
@@ -162,11 +178,14 @@ export default function ProfilePage() {
           <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0" />
           <div>
             <p className="font-semibold">
-              Akun Kamu Sedang Dibatasi ({user.blacklist.level})
+              {t(
+                `Your Account Is Restricted (${user.blacklist.level})`,
+                `Akun Kamu Sedang Dibatasi (${user.blacklist.level})`
+              )}
             </p>
             {user.blacklist.reason && (
               <p className="mt-0.5 text-xs text-rose-200/80">
-                Alasan: {user.blacklist.reason}
+                {t("Reason", "Alasan")}: {user.blacklist.reason}
               </p>
             )}
           </div>
@@ -191,7 +210,9 @@ export default function ProfilePage() {
         onSubmit={handleSaveProfile}
         className="space-y-6 rounded-2xl border border-white/[0.08] bg-[#161922] p-6"
       >
-        <h2 className="text-lg font-bold text-[#F3F4F6]">Identitas Artist</h2>
+        <h2 className="text-lg font-bold text-[#F3F4F6]">
+          {t("Artist Identity", "Identitas Artist")}
+        </h2>
 
         <div className="flex flex-col items-start gap-5 sm:flex-row sm:items-center">
           <Avatar src={displayedAvatar} name={effectiveName} size="lg" />
@@ -200,7 +221,7 @@ export default function ProfilePage() {
             <div className="flex flex-wrap items-center gap-2">
               <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-white/15 bg-[#0E1015] px-3.5 py-2 text-xs font-semibold text-[#F3F4F6] hover:border-white/30">
                 <Camera className="h-3.5 w-3.5" />
-                Pilih Foto Profil
+                {t("Choose Avatar", "Pilih Foto Profil")}
                 <input
                   type="file"
                   accept="image/png,image/jpeg,image/webp"
@@ -223,12 +244,15 @@ export default function ProfilePage() {
                   className="inline-flex items-center gap-1.5 rounded-xl border border-rose-400/25 bg-rose-500/10 px-3 py-2 text-xs font-medium text-rose-200 hover:bg-rose-500/20"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
-                  Hapus Foto
+                  {t("Remove Photo", "Hapus Foto")}
                 </button>
               )}
             </div>
             <p className="font-mono text-[11px] text-[#9CA3AF]">
-              PNG, JPG, atau WEBP · Maks 5 MB · Bisa atur posisi &amp; zoom sebelum disimpan
+              {t(
+                "PNG, JPG, or WEBP · Max 5 MB · Adjust position & zoom before saving",
+                "PNG, JPG, atau WEBP · Maks 5 MB · Bisa atur posisi & zoom sebelum disimpan"
+              )}
             </p>
           </div>
         </div>
@@ -236,7 +260,7 @@ export default function ProfilePage() {
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
             <label className="mb-1.5 block text-xs font-medium text-[#9CA3AF]">
-              Nama Tampilan
+              {t("Display Name", "Nama Tampilan")}
             </label>
             <input
               type="text"
@@ -273,7 +297,7 @@ export default function ProfilePage() {
             ) : (
               <Save className="h-4 w-4" />
             )}
-            Simpan Profil
+            {t("Save Profile", "Simpan Profil")}
           </button>
         </div>
       </form>
@@ -285,12 +309,14 @@ export default function ProfilePage() {
       >
         <div className="flex items-center gap-2">
           <KeyRound className="h-4 w-4 text-[#9CA3AF]" />
-          <h2 className="text-lg font-bold text-[#F3F4F6]">Ubah Password</h2>
+          <h2 className="text-lg font-bold text-[#F3F4F6]">
+            {t("Change Password", "Ubah Password")}
+          </h2>
         </div>
 
         <div>
           <label className="mb-1.5 block text-xs font-medium text-[#9CA3AF]">
-            Password Saat Ini
+            {t("Current Password", "Password Saat Ini")}
           </label>
           <input
             type="password"
@@ -304,7 +330,7 @@ export default function ProfilePage() {
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
             <label className="mb-1.5 block text-xs font-medium text-[#9CA3AF]">
-              Password Baru (min. 8 karakter)
+              {t("New Password (min. 8 characters)", "Password Baru (min. 8 karakter)")}
             </label>
             <input
               type="password"
@@ -318,7 +344,7 @@ export default function ProfilePage() {
 
           <div>
             <label className="mb-1.5 block text-xs font-medium text-[#9CA3AF]">
-              Konfirmasi Password Baru
+              {t("Confirm New Password", "Konfirmasi Password Baru")}
             </label>
             <input
               type="password"

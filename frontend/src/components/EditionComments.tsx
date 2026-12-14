@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { Avatar } from "@/components/Avatar";
 import { useAuth } from "@/context/AuthContext";
+import { useLocale } from "@/context/LocaleContext";
 import { api, ApiError } from "@/lib/api";
 import type { EditionCommentEntry } from "@/types/dti";
 
@@ -18,10 +19,10 @@ interface EditionCommentsProps {
   editionId: number;
 }
 
-function formatCommentTime(iso: string | null): string {
+function formatCommentTime(iso: string | null, isId: boolean): string {
   if (!iso) return "";
   const date = new Date(iso);
-  return date.toLocaleString("id-ID", {
+  return date.toLocaleString(isId ? "id-ID" : "en-US", {
     day: "2-digit",
     month: "short",
     year: "numeric",
@@ -32,6 +33,7 @@ function formatCommentTime(iso: string | null): string {
 
 export function EditionComments({ editionId }: EditionCommentsProps) {
   const { user } = useAuth();
+  const { isId, t } = useLocale();
   const [comments, setComments] = useState<EditionCommentEntry[]>([]);
   const [loading, setLoading] = useState(true);
   const [body, setBody] = useState("");
@@ -59,7 +61,10 @@ export function EditionComments({ editionId }: EditionCommentsProps) {
           setError(
             err instanceof ApiError
               ? err.message
-              : "Gagal memuat komentar edisi."
+              : t(
+                  "Failed to load edition comments.",
+                  "Gagal memuat komentar edisi."
+                )
           );
         }
       } finally {
@@ -70,7 +75,7 @@ export function EditionComments({ editionId }: EditionCommentsProps) {
     return () => {
       active = false;
     };
-  }, [editionId, user?.id]);
+  }, [editionId, user?.id, t]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -85,7 +90,9 @@ export function EditionComments({ editionId }: EditionCommentsProps) {
       setBody("");
     } catch (err) {
       setError(
-        err instanceof ApiError ? err.message : "Gagal mengirim komentar."
+        err instanceof ApiError
+          ? err.message
+          : t("Failed to post comment.", "Gagal mengirim komentar.")
       );
     } finally {
       setSubmitting(false);
@@ -100,7 +107,9 @@ export function EditionComments({ editionId }: EditionCommentsProps) {
       setComments((prev) => prev.filter((item) => item.id !== commentId));
     } catch (err) {
       setError(
-        err instanceof ApiError ? err.message : "Gagal menghapus komentar."
+        err instanceof ApiError
+          ? err.message
+          : t("Failed to delete comment.", "Gagal menghapus komentar.")
       );
     } finally {
       setDeletingId(null);
@@ -113,7 +122,7 @@ export function EditionComments({ editionId }: EditionCommentsProps) {
         <div className="flex items-center gap-2.5">
           <MessageSquare className="h-5 w-5 text-[#8FB0FF]" />
           <h2 className="text-lg font-bold tracking-[-0.02em] text-[#F4F7FF]">
-            Diskusi Edisi
+            {t("Edition Discussion", "Diskusi Edisi")}
             <span className="ml-2 font-mono text-sm font-normal text-[#AEB9D2]">
               ({comments.length})
             </span>
@@ -130,7 +139,12 @@ export function EditionComments({ editionId }: EditionCommentsProps) {
       {/* Composer */}
       {!user ? (
         <div className="fansky-rail flex flex-wrap items-center justify-between gap-3 bg-[#0D1326]/55 px-4 py-3.5 text-sm text-[#AEB9D2]">
-          <span>Masuk untuk ikut berdiskusi di edisi ini.</span>
+          <span>
+            {t(
+              "Sign in to join the discussion on this edition.",
+              "Masuk untuk ikut berdiskusi di edisi ini."
+            )}
+          </span>
           <Link
             href="/login"
             className="rounded-full bg-[#5D87FF] px-4 py-1.5 text-xs font-semibold text-white hover:bg-[#7196ff]"
@@ -142,22 +156,32 @@ export function EditionComments({ editionId }: EditionCommentsProps) {
         <div className="flex items-start gap-2.5 rounded-xl border border-rose-400/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-200">
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
           <div>
-            <span>Akun kamu dibatasi dari menulis komentar.</span>
+            <span>
+              {t(
+                "Your account is restricted from posting comments.",
+                "Akun kamu dibatasi dari menulis komentar."
+              )}
+            </span>
             {user.blacklist?.reason && (
               <span className="block text-xs text-rose-200/80">
-                Alasan: {user.blacklist.reason}
+                {t("Reason", "Alasan")}: {user.blacklist.reason}
               </span>
             )}
           </div>
         </div>
       ) : !user.is_verified ? (
         <div className="fansky-rail flex flex-wrap items-center justify-between gap-3 bg-[#0D1326]/55 px-4 py-3.5 text-sm text-[#FFB27A]">
-          <span>Verifikasi email terlebih dahulu untuk berkomentar.</span>
+          <span>
+            {t(
+              "Verify your email first to post comments.",
+              "Verifikasi email terlebih dahulu untuk berkomentar."
+            )}
+          </span>
           <Link
             href="/verify-email"
             className="rounded-full border border-[#F2761B]/45 bg-[#F2761B]/15 px-3.5 py-1 text-xs font-semibold text-[#FFB27A] hover:bg-[#F2761B]/25"
           >
-            Verifikasi
+            {t("Verify", "Verifikasi")}
           </Link>
         </div>
       ) : (
@@ -172,12 +196,16 @@ export function EditionComments({ editionId }: EditionCommentsProps) {
                 void handleSubmit(e);
               }
             }}
-            placeholder="Tulis komentar, apresiasi, atau diskusi tentang edisi ini..."
+            placeholder={t(
+              "Write a comment, appreciation, or note about this edition...",
+              "Tulis komentar, apresiasi, atau diskusi tentang edisi ini..."
+            )}
             className="w-full rounded-2xl border border-white/12 bg-[#0D1326]/80 px-4 py-3 text-sm text-[#F4F7FF] placeholder-[#AEB9D2]/50 focus:border-[#8FB0FF]/60 focus:outline-none"
           />
           <div className="flex items-center justify-between gap-3">
             <span className="font-mono text-[11px] text-[#AEB9D2]/70">
-              {body.trim().length}/1000 · Ctrl+Enter untuk kirim
+              {body.trim().length}/1000 ·{" "}
+              {t("Ctrl+Enter to send", "Ctrl+Enter untuk kirim")}
             </span>
             <button
               type="submit"
@@ -189,7 +217,7 @@ export function EditionComments({ editionId }: EditionCommentsProps) {
               ) : (
                 <Send className="h-3.5 w-3.5" />
               )}
-              Kirim
+              {t("Post", "Kirim")}
             </button>
           </div>
         </form>
@@ -199,11 +227,14 @@ export function EditionComments({ editionId }: EditionCommentsProps) {
       {loading ? (
         <div className="flex items-center gap-2 py-6 text-sm text-[#AEB9D2]">
           <Loader2 className="h-4 w-4 animate-spin text-[#8FB0FF]" />
-          Memuat komentar...
+          {t("Loading comments...", "Memuat komentar...")}
         </div>
       ) : comments.length === 0 ? (
         <div className="fansky-rail bg-[#0D1326]/40 px-5 py-8 text-sm text-[#AEB9D2]">
-          Belum ada komentar di edisi ini.
+          {t(
+            "No comments on this edition yet.",
+            "Belum ada komentar di edisi ini."
+          )}
         </div>
       ) : (
         <div className="space-y-2.5">
@@ -234,7 +265,7 @@ export function EditionComments({ editionId }: EditionCommentsProps) {
                         </span>
                       ) : null}
                       <span className="font-mono text-[10px] text-[#AEB9D2]/65">
-                        · {formatCommentTime(comment.created_at)}
+                        · {formatCommentTime(comment.created_at, isId)}
                       </span>
                     </div>
                   </div>
@@ -245,7 +276,7 @@ export function EditionComments({ editionId }: EditionCommentsProps) {
                     type="button"
                     disabled={deletingId === comment.id}
                     onClick={() => void handleDelete(comment.id)}
-                    title="Hapus komentar"
+                    title={t("Delete comment", "Hapus komentar")}
                     className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-[#AEB9D2]/70 transition-colors hover:bg-rose-500/15 hover:text-rose-200 disabled:opacity-45"
                   >
                     {deletingId === comment.id ? (

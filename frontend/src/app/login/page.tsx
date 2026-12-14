@@ -5,11 +5,13 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Loader2, LogIn } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
+import { useLocale } from "@/context/LocaleContext";
 import { ApiError } from "@/lib/api";
 
 export default function LoginPage() {
   const router = useRouter();
   const { login } = useAuth();
+  const { t } = useLocale();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -27,7 +29,11 @@ export default function LoginPage() {
         router.push("/active");
       }
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Gagal masuk ke akun.");
+      setError(
+        err instanceof ApiError
+          ? err.message
+          : t("Failed to sign in.", "Gagal masuk ke akun.")
+      );
     } finally {
       setSubmitting(false);
     }
@@ -38,13 +44,16 @@ export default function LoginPage() {
       <div className="w-full rounded-3xl border border-white/12 bg-[#0D1326]/90 p-7 backdrop-blur-md">
         <div className="space-y-1.5">
           <div className="text-xs font-bold uppercase tracking-wider text-[#8FB0FF]">
-            INARI DTI · Divisi Gambar
+            {t("INARI DTI · Illustration Division", "INARI DTI · Divisi Gambar")}
           </div>
           <h1 className="text-2xl font-bold tracking-[-0.02em] text-[#F4F7FF]">
             Sign In
           </h1>
           <p className="text-sm text-[#AEB9D2]">
-            Masuk menggunakan akun anggota Divisi Gambar UKM Inari.
+            {t(
+              "Sign in with your UKM Inari Illustration Division account.",
+              "Masuk menggunakan akun anggota Divisi Gambar UKM Inari."
+            )}
           </p>
         </div>
 
@@ -64,7 +73,7 @@ export default function LoginPage() {
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="nama@apps.ipb.ac.id"
+              placeholder={t("name@apps.ipb.ac.id", "nama@apps.ipb.ac.id")}
               className="w-full rounded-xl border border-white/12 bg-[#070B18] px-3.5 py-2.5 text-sm text-[#F4F7FF] placeholder-[#AEB9D2]/45 focus:border-[#8FB0FF]/60 focus:outline-none"
             />
           </div>
@@ -78,7 +87,7 @@ export default function LoginPage() {
                 href="/forgot-password"
                 className="text-xs text-[#8FB0FF] hover:underline"
               >
-                Lupa password?
+                {t("Forgot password?", "Lupa password?")}
               </Link>
             </div>
             <input
@@ -106,9 +115,9 @@ export default function LoginPage() {
         </form>
 
         <p className="mt-6 text-center text-xs text-[#AEB9D2]">
-          Belum punya akun?{" "}
+          {t("Don't have an account?", "Belum punya akun?")}{" "}
           <Link href="/register" className="font-semibold text-[#FFB27A] hover:underline">
-            Daftar Anggota GA
+            {t("Register as GA Member", "Daftar Anggota GA")}
           </Link>
         </p>
       </div>

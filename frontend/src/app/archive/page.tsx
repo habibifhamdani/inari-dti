@@ -11,11 +11,13 @@ import {
 } from "lucide-react";
 import { StatusBadge } from "@/components/StatusBadge";
 import { useAuth } from "@/context/AuthContext";
+import { useLocale } from "@/context/LocaleContext";
 import { api, ApiError } from "@/lib/api";
 import type { DtiEdition } from "@/types/dti";
 
 export default function ArchivePage() {
   const { user } = useAuth();
+  const { locale, t } = useLocale();
   const [editions, setEditions] = useState<DtiEdition[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -70,10 +72,13 @@ export default function ArchivePage() {
     <div className="mx-auto max-w-6xl space-y-8 px-4 py-12 sm:px-6">
       <div className="cosmos-starfield space-y-2 border-b border-white/[0.08] pb-8">
         <h1 className="text-3xl font-bold tracking-[-0.03em] text-[#F4F7FF] sm:text-4xl">
-          Editions Archive
+          {t("Editions Archive", "Arsip Edisi")}
         </h1>
         <p className="max-w-xl text-sm text-[#AEB9D2] sm:text-base">
-          Riwayat edisi DTI, Hall of Fame, dan arsip ZIP karya per edisi.
+          {t(
+            "Past DTI editions, Hall of Fame results, and lossless ZIP downloads.",
+            "Riwayat edisi DTI, Hall of Fame, dan arsip ZIP karya per edisi."
+          )}
         </p>
       </div>
 
@@ -86,11 +91,11 @@ export default function ArchivePage() {
       {loading ? (
         <div className="flex items-center gap-2.5 py-12 text-sm text-[#AEB9D2]">
           <Loader2 className="h-4 w-4 animate-spin text-[#8FB0FF]" />
-          Memuat arsip edisi...
+          {t("Loading archive...", "Memuat arsip edisi...")}
         </div>
       ) : editions.length === 0 ? (
         <div className="fansky-rail bg-[#0D1326]/55 p-10 text-center text-sm text-[#AEB9D2]">
-          Belum ada edisi DTI yang dipublikasikan.
+          {t("No published editions yet.", "Belum ada edisi DTI yang dipublikasikan.")}
         </div>
       ) : (
         <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
@@ -126,7 +131,7 @@ export default function ArchivePage() {
                     <span className="inline-flex items-center gap-1.5">
                       <Calendar className="h-3.5 w-3.5 text-[#8FB0FF]" />
                       {new Date(edition.voting_deadline).toLocaleDateString(
-                        "id-ID",
+                        locale === "id" ? "id-ID" : "en-US",
                         {
                           day: "2-digit",
                           month: "short",
@@ -134,9 +139,15 @@ export default function ArchivePage() {
                         }
                       )}
                     </span>
-                    <span>· {edition.visible_submissions_count} karya</span>
+                    <span>
+                      · {edition.visible_submissions_count}{" "}
+                      {t("entries", "karya")}
+                    </span>
                     {typeof edition.comments_count === "number" && (
-                      <span>· {edition.comments_count} komentar</span>
+                      <span>
+                        · {edition.comments_count}{" "}
+                        {t("comments", "komentar")}
+                      </span>
                     )}
                   </div>
 
@@ -157,7 +168,7 @@ export default function ArchivePage() {
                   ) : isLocked && edition.visible_submissions_count > 0 ? (
                     <span className="inline-flex items-center gap-1 font-mono text-[11px] text-[#AEB9D2]">
                       <Lock className="h-3 w-3" />
-                      Locked until deadline
+                      {t("Locked until deadline", "Terkunci hingga tenggat")}
                     </span>
                   ) : null}
                 </div>

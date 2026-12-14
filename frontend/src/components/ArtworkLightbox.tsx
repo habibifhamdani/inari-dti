@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { Avatar } from "@/components/Avatar";
 import { useSmoothScroll } from "@/components/SmoothScrollProvider";
+import { useLocale } from "@/context/LocaleContext";
 import { api, ApiError } from "@/lib/api";
 import { VOTE_TIERS } from "@/lib/tiers";
 import type { EditionStatus, Submission, TierPoints } from "@/types/dti";
@@ -52,6 +53,7 @@ function LightboxSession({
   onNavigate,
   onAssignTier,
 }: LightboxSessionProps) {
+  const { t } = useLocale();
   const { stop: stopSmoothScroll, start: startSmoothScroll } = useSmoothScroll();
   const [scale, setScale] = useState(1);
   const [offset, setOffset] = useState({ x: 0, y: 0 });
@@ -78,7 +80,9 @@ function LightboxSession({
       );
     } catch (err) {
       setDownloadError(
-        err instanceof ApiError ? err.message : "Gagal mengunduh gambar."
+        err instanceof ApiError
+          ? err.message
+          : t("Failed to download image.", "Gagal mengunduh gambar.")
       );
     } finally {
       setDownloading(false);
@@ -181,7 +185,7 @@ function LightboxSession({
               </span>
               {submission.is_own_submission && (
                 <span className="shrink-0 rounded-full border border-white/20 bg-white/10 px-2 py-0.5 font-mono text-[10px] uppercase text-[#F3F4F6]">
-                  Your Entry
+                  {t("Your Entry", "Karyamu")}
                 </span>
               )}
             </div>
@@ -204,7 +208,7 @@ function LightboxSession({
             type="button"
             disabled={downloading}
             onClick={() => void handleDownload()}
-            title="Download Gambar Original"
+            title={t("Download Original Image", "Download Gambar Original")}
             className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-white/15 bg-[#161922] px-2.5 text-xs font-medium text-[#F3F4F6] hover:border-white/30 disabled:opacity-50"
           >
             {downloading ? (
@@ -323,11 +327,15 @@ function LightboxSession({
             {submission.caption ? (
               <p className="text-sm text-[#F3F4F6]">{submission.caption}</p>
             ) : (
-              <p className="text-xs italic text-[#9CA3AF]">Tanpa caption.</p>
+              <p className="text-xs italic text-[#9CA3AF]">
+                {t("No caption.", "Tanpa caption.")}
+              </p>
             )}
             <p className="mt-0.5 text-[11px] text-[#9CA3AF]">
-              Scroll untuk zoom · Drag saat di-zoom untuk pan · Panah
-              kiri/kanan untuk navigasi
+              {t(
+                "Scroll to zoom · Drag while zoomed to pan · Left/right arrows to navigate",
+                "Scroll untuk zoom · Drag saat di-zoom untuk pan · Panah kiri/kanan untuk navigasi"
+              )}
             </p>
           </div>
 
@@ -336,7 +344,10 @@ function LightboxSession({
               {submission.is_own_submission ? (
                 <div className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-[#0E1015] px-3 py-2 text-xs text-[#9CA3AF]">
                   <Lock className="h-3.5 w-3.5" />
-                  Karya sendiri tidak bisa di-vote
+                  {t(
+                    "You cannot vote for your own entry",
+                    "Karya sendiri tidak bisa di-vote"
+                  )}
                 </div>
               ) : (
                 <div className="flex flex-wrap items-center gap-1.5">

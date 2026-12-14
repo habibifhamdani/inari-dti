@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import { Check, Loader2, Move, RotateCcw, X, ZoomIn, ZoomOut } from "lucide-react";
+import { useLocale } from "@/context/LocaleContext";
 
 interface AvatarCropperModalProps {
   imageSrc: string;
@@ -19,6 +20,7 @@ export function AvatarCropperModal({
   onCancel,
   onConfirm,
 }: AvatarCropperModalProps) {
+  const { t } = useLocale();
   const imgRef = useRef<HTMLImageElement | null>(null);
   const dragStartRef = useRef<{ x: number; y: number } | null>(null);
 
@@ -130,16 +132,19 @@ export function AvatarCropperModal({
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-md"
       role="dialog"
       aria-modal="true"
-      aria-label="Atur Posisi Foto Profil"
+      aria-label={t("Adjust Profile Photo", "Atur Posisi Foto Profil")}
     >
       <div className="w-full max-w-md overflow-hidden rounded-2xl border border-white/15 bg-[#161922] shadow-2xl">
         <div className="flex items-center justify-between border-b border-white/[0.08] px-5 py-4">
           <div>
             <h3 className="text-base font-bold text-[#F3F4F6]">
-              Atur Posisi &amp; Zoom Foto Profil
+              {t("Adjust Avatar Position & Zoom", "Atur Posisi & Zoom Foto Profil")}
             </h3>
             <p className="text-xs text-[#9CA3AF]">
-              Geser gambar dan atur zoom sesuai bagian yang ingin ditampilkan.
+              {t(
+                "Drag the image and adjust zoom to frame your avatar.",
+                "Geser gambar dan atur zoom sesuai bagian yang ingin ditampilkan."
+              )}
             </p>
           </div>
           <button
@@ -197,7 +202,7 @@ export function AvatarCropperModal({
 
             <div className="pointer-events-none absolute bottom-2.5 left-1/2 flex -translate-x-1/2 items-center gap-1.5 rounded-full border border-white/15 bg-[#0E1015]/85 px-2.5 py-1 font-mono text-[10px] text-[#F3F4F6] backdrop-blur-sm">
               <Move className="h-3 w-3 text-[#9CA3AF]" />
-              Drag untuk geser
+              {t("Drag to pan", "Drag untuk geser")}
             </div>
           </div>
 
@@ -238,7 +243,7 @@ export function AvatarCropperModal({
                 setOffset({ x: 0, y: 0 });
               }}
               className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-[#0E1015] text-[#9CA3AF] hover:text-[#F3F4F6]"
-              title="Reset Posisi"
+              title={t("Reset Position", "Reset Posisi")}
             >
               <RotateCcw className="h-3.5 w-3.5" />
             </button>
@@ -251,7 +256,7 @@ export function AvatarCropperModal({
             onClick={onCancel}
             className="rounded-xl border border-white/10 px-4 py-2 text-sm font-medium text-[#9CA3AF] hover:text-[#F3F4F6]"
           >
-            Batal
+            {t("Cancel", "Batal")}
           </button>
           <button
             type="button"
@@ -264,7 +269,7 @@ export function AvatarCropperModal({
             ) : (
               <Check className="h-4 w-4" />
             )}
-            Terapkan Crop
+            {t("Apply Crop", "Terapkan Crop")}
           </button>
         </div>
       </div>

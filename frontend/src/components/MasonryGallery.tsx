@@ -2,6 +2,7 @@
 
 import { Expand, Lock, Sparkles } from "lucide-react";
 import { Avatar } from "@/components/Avatar";
+import { useLocale } from "@/context/LocaleContext";
 import { getTierConfig, VOTE_TIERS } from "@/lib/tiers";
 import type { EditionStatus, Submission, TierPoints } from "@/types/dti";
 
@@ -24,14 +25,22 @@ export function MasonryGallery({
   onOpenLightbox,
   onAssignTier,
 }: MasonryGalleryProps) {
+  const { t } = useLocale();
+
   if (submissions.length === 0) {
     return (
       <div className="fansky-rail bg-[#0D1326]/55 px-6 py-16 text-center">
         <p className="text-base font-semibold text-[#F4F7FF]">
-          Belum ada karya yang masuk pada edisi ini.
+          {t(
+            "No artworks submitted for this edition yet.",
+            "Belum ada karya yang masuk pada edisi ini."
+          )}
         </p>
         <p className="mt-1 text-sm text-[#AEB9D2]">
-          Jadilah kontributor pertama yang mengirimkan ilustrasi terbaikmu.
+          {t(
+            "Be the first artist to submit your best illustration.",
+            "Jadilah kontributor pertama yang mengirimkan ilustrasi terbaikmu."
+          )}
         </p>
       </div>
     );
@@ -85,7 +94,7 @@ export function MasonryGallery({
               <div className="pointer-events-none absolute left-3 top-3 flex flex-wrap items-center gap-1.5">
                 {submission.is_own_submission && (
                   <span className="inline-flex items-center gap-1 rounded-full border border-white/20 bg-[#0E1015]/85 px-2.5 py-1 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#F3F4F6] backdrop-blur-md">
-                    Your Entry
+                    {t("Your Entry", "Karyamu")}
                   </span>
                 )}
               </div>
@@ -139,7 +148,12 @@ export function MasonryGallery({
                   {submission.is_own_submission ? (
                     <div className="flex items-center gap-1.5 text-[11px] text-[#9CA3AF]">
                       <Lock className="h-3 w-3" />
-                      <span>Karya sendiri tidak dapat di-vote</span>
+                      <span>
+                        {t(
+                          "You cannot vote for your own entry",
+                          "Karya sendiri tidak dapat di-vote"
+                        )}
+                      </span>
                     </div>
                   ) : (
                     <div className="flex flex-col gap-2">
@@ -152,8 +166,14 @@ export function MasonryGallery({
                           }`}
                         >
                           {assignedTier === activeTierSlot
-                            ? `Terpasang di ${getTierConfig(activeTierSlot).name} (Klik untuk lepas)`
-                            : `Pilih ke slot ${getTierConfig(activeTierSlot).name} (${activeTierSlot}pt)`}
+                            ? t(
+                                `Assigned to ${getTierConfig(activeTierSlot).name} (Click to remove)`,
+                                `Terpasang di ${getTierConfig(activeTierSlot).name} (Klik untuk lepas)`
+                              )
+                            : t(
+                                `Assign to ${getTierConfig(activeTierSlot).name} (${activeTierSlot}pt)`,
+                                `Pilih ke slot ${getTierConfig(activeTierSlot).name} (${activeTierSlot}pt)`
+                              )}
                         </button>
                       )}
 

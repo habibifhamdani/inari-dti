@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { AlertCircle, EyeOff, ImagePlus, Loader2, Upload, X } from "lucide-react";
+import { useLocale } from "@/context/LocaleContext";
 import { api, ApiError } from "@/lib/api";
 import type { Submission } from "@/types/dti";
 
@@ -23,6 +24,7 @@ export function SubmissionModal({
   onClose,
   onSubmitted,
 }: SubmissionModalProps) {
+  const { t } = useLocale();
   const [file, setFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [caption, setCaption] = useState(existingSubmission?.caption ?? "");
@@ -37,12 +39,17 @@ export function SubmissionModal({
     if (!selected) return;
 
     if (!ALLOWED_TYPES.includes(selected.type)) {
-      setError("Format file harus PNG, JPG, atau WEBP.");
+      setError(
+        t(
+          "File format must be PNG, JPG, or WEBP.",
+          "Format file harus PNG, JPG, atau WEBP."
+        )
+      );
       return;
     }
 
     if (selected.size > MAX_BYTES) {
-      setError("Ukuran file maksimal 15MB.");
+      setError(t("Maximum file size is 15MB.", "Ukuran file maksimal 15MB."));
       return;
     }
 
@@ -54,7 +61,12 @@ export function SubmissionModal({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!file) {
-      setError("Pilih file ilustrasi terlebih dahulu.");
+      setError(
+        t(
+          "Please select an artwork file first.",
+          "Pilih file ilustrasi terlebih dahulu."
+        )
+      );
       return;
     }
 
@@ -76,7 +88,12 @@ export function SubmissionModal({
       if (err instanceof ApiError) {
         setError(err.message);
       } else {
-        setError("Gagal mengunggah karya. Coba lagi.");
+        setError(
+          t(
+            "Failed to upload artwork. Please try again.",
+            "Gagal mengunggah karya. Coba lagi."
+          )
+        );
       }
     } finally {
       setSubmitting(false);
@@ -94,7 +111,9 @@ export function SubmissionModal({
         <div className="flex items-center justify-between border-b border-white/[0.08] px-6 py-4">
           <div>
             <h2 className="text-lg font-bold text-[#F3F4F6]">
-              {existingSubmission ? "Perbarui Karya DTI" : "Submit Karya DTI"}
+              {existingSubmission
+                ? t("Replace DTI Artwork", "Perbarui Karya DTI")
+                : t("Submit DTI Artwork", "Submit Karya DTI")}
             </h2>
             <p className="text-xs text-[#9CA3AF]">{editionTitle}</p>
           </div>
@@ -112,10 +131,14 @@ export function SubmissionModal({
             <div className="flex items-start gap-2.5 rounded-xl border border-amber-400/25 bg-amber-500/10 p-3.5 text-xs text-amber-200">
               <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
               <div>
-                <p className="font-semibold">Mode Overwrite Aktif</p>
+                <p className="font-semibold">
+                  {t("Overwrite Mode Active", "Mode Overwrite Aktif")}
+                </p>
                 <p className="mt-0.5 text-amber-200/80">
-                  Kamu sudah punya submission pada edisi ini. Mengirim file baru akan
-                  menimpa dan menghapus file lama dari storage.
+                  {t(
+                    "You already have a submission for this edition. Uploading a new file will replace and delete the previous file from storage.",
+                    "Kamu sudah punya submission pada edisi ini. Mengirim file baru akan menimpa dan menghapus file lama dari storage."
+                  )}
                 </p>
               </div>
             </div>
@@ -161,10 +184,16 @@ export function SubmissionModal({
                   <ImagePlus className="h-5 w-5" />
                 </div>
                 <p className="mt-3 text-sm font-medium text-[#F3F4F6]">
-                  Klik atau drop file ilustrasi ke sini
+                  {t(
+                    "Click or drop your illustration file here",
+                    "Klik atau drop file ilustrasi ke sini"
+                  )}
                 </p>
                 <p className="mt-1 font-mono text-xs text-[#9CA3AF]">
-                  PNG / JPG / WEBP · Lossless original disimpan utuh · Maks 15 MB
+                  {t(
+                    "PNG / JPG / WEBP · Original lossless preserved · Max 15 MB",
+                    "PNG / JPG / WEBP · Lossless original disimpan utuh · Maks 15 MB"
+                  )}
                 </p>
               </>
             )}
@@ -173,14 +202,20 @@ export function SubmissionModal({
           {/* Caption */}
           <div>
             <label className="mb-1.5 block text-xs font-medium text-[#9CA3AF]">
-              Caption / Catatan Karya (Opsional)
+              {t(
+                "Caption / Artwork Notes (Optional)",
+                "Caption / Catatan Karya (Opsional)"
+              )}
             </label>
             <textarea
               value={caption}
               onChange={(e) => setCaption(e.target.value)}
               rows={3}
               maxLength={500}
-              placeholder="Ceritakan konsep, brush, atau inspirasi karyamu..."
+              placeholder={t(
+                "Share your concept, brushes, or inspiration...",
+                "Ceritakan konsep, brush, atau inspirasi karyamu..."
+              )}
               className="w-full rounded-xl border border-white/10 bg-[#0E1015] px-3.5 py-2.5 text-sm text-[#F3F4F6] placeholder-[#9CA3AF]/50 focus:border-white/30 focus:outline-none"
             />
           </div>
@@ -191,10 +226,16 @@ export function SubmissionModal({
               <EyeOff className="h-4 w-4 text-[#9CA3AF]" />
               <div>
                 <div className="text-sm font-medium text-[#F3F4F6]">
-                  Anonymous Mode selama Voting
+                  {t(
+                    "Anonymous Mode during Voting",
+                    "Anonymous Mode selama Voting"
+                  )}
                 </div>
                 <div className="text-xs text-[#9CA3AF]">
-                  Namamu disembunyikan hingga pemenang diumumkan.
+                  {t(
+                    "Your name stays hidden until winners are announced.",
+                    "Namamu disembunyikan hingga pemenang diumumkan."
+                  )}
                 </div>
               </div>
             </div>
@@ -212,7 +253,7 @@ export function SubmissionModal({
               onClick={onClose}
               className="rounded-xl border border-white/10 px-4 py-2.5 text-sm font-medium text-[#9CA3AF] hover:text-[#F3F4F6]"
             >
-              Batal
+              {t("Cancel", "Batal")}
             </button>
             <button
               type="submit"
@@ -222,12 +263,14 @@ export function SubmissionModal({
               {submitting ? (
                 <>
                   <Loader2 className="h-4 w-4 animate-spin" />
-                  Uploading...
+                  {t("Uploading...", "Mengunggah...")}
                 </>
               ) : (
                 <>
                   <Upload className="h-4 w-4" />
-                  {existingSubmission ? "Overwrite Karya" : "Kirim Karya"}
+                  {existingSubmission
+                    ? t("Replace Artwork", "Overwrite Karya")
+                    : t("Submit Artwork", "Kirim Karya")}
                 </>
               )}
             </button>

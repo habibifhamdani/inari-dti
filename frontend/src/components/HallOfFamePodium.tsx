@@ -1,6 +1,7 @@
 "use client";
 
 import { Award, Crown, Medal, Sparkles } from "lucide-react";
+import { useLocale } from "@/context/LocaleContext";
 import { VOTE_TIERS } from "@/lib/tiers";
 import type { StandingEntry, StandingsData } from "@/types/dti";
 
@@ -77,6 +78,7 @@ export function HallOfFamePodium({
   standings,
   onInspectSubmission,
 }: HallOfFamePodiumProps) {
+  const { t } = useLocale();
   const { winners, honorable_mentions: honorableMentions, standings: allRows } =
     standings;
 
@@ -91,7 +93,7 @@ export function HallOfFamePodium({
         <div className="flex items-center gap-2.5">
           <Crown className="h-5 w-5 text-[#FACC15]" />
           <h2 className="text-xl font-bold tracking-tight text-[#F3F4F6]">
-            Hall of Fame · Top 3 Winners
+            {t("Hall of Fame · Top 3 Winners", "Hall of Fame · Juara 1–3")}
           </h2>
         </div>
 
@@ -156,7 +158,7 @@ export function HallOfFamePodium({
           <div className="flex items-center gap-2.5">
             <Award className="h-5 w-5 text-[#9CA3AF]" />
             <h2 className="text-lg font-bold tracking-tight text-[#F3F4F6]">
-              Honorable Mentions · Ranks 4–6
+              {t("Honorable Mentions · Ranks 4–6", "Honorable Mentions · Peringkat 4–6")}
             </h2>
           </div>
 
@@ -211,7 +213,7 @@ export function HallOfFamePodium({
       {/* Full Participant Standings Breakdown */}
       <section className="space-y-4">
         <h3 className="text-base font-bold text-[#F3F4F6]">
-          Full Participant Standings ({allRows.length})
+          {t("Full Participant Standings", "Klasemen Lengkap Peserta")} ({allRows.length})
         </h3>
         <div className="overflow-hidden rounded-2xl border border-white/[0.08] bg-[#161922]">
           <div className="divide-y divide-white/[0.06]">

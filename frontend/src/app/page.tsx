@@ -16,14 +16,15 @@ import {
   Vote,
 } from "lucide-react";
 import { useSmoothScroll } from "@/components/SmoothScrollProvider";
+import { useLocale } from "@/context/LocaleContext";
 
 interface CassiopeiaStar {
   id: number;
   starName: string;
-  shortLabel: string;
-  title: string;
-  subtitle: string;
-  description: string;
+  shortLabel: { en: string; id: string };
+  title: { en: string; id: string };
+  subtitle: { en: string; id: string };
+  description: { en: string; id: string };
   x: number;
   y: number;
   beaconX: number;
@@ -37,11 +38,16 @@ const CASSIOPEIA_STARS: CassiopeiaStar[] = [
   {
     id: 0,
     starName: "Caph",
-    shortLabel: "Brief & Ref",
-    title: "Tema & Referensi Bulanan",
-    subtitle: "01 · Pembukaan",
-    description:
-      "Satu prompt tematik, visual referensi, dan countdown otomatis untuk tiap edisi.",
+    shortLabel: { en: "Brief & Ref", id: "Brief & Ref" },
+    title: {
+      en: "Monthly Prompt & References",
+      id: "Tema & Referensi Bulanan",
+    },
+    subtitle: { en: "01 · Kickoff", id: "01 · Pembukaan" },
+    description: {
+      en: "One themed brief, curated reference visuals, and an automatic countdown for each edition.",
+      id: "Satu prompt tematik, visual referensi, dan countdown otomatis untuk tiap edisi.",
+    },
     x: 18,
     y: 20,
     beaconX: 14,
@@ -52,11 +58,16 @@ const CASSIOPEIA_STARS: CassiopeiaStar[] = [
   {
     id: 1,
     starName: "Schedar",
-    shortLabel: "Blind Vault",
-    title: "Brankas Upload Lossless",
-    subtitle: "02 · Pengumpulan",
-    description:
-      "Unggah PNG/JPG/WEBP resolusi asli. Galeri dikunci hingga tenggat & mendukung mode anonim.",
+    shortLabel: { en: "Blind Vault", id: "Blind Vault" },
+    title: {
+      en: "Lossless Blind Submission Vault",
+      id: "Brankas Upload Lossless",
+    },
+    subtitle: { en: "02 · Submission", id: "02 · Pengumpulan" },
+    description: {
+      en: "Upload full-resolution PNG/JPG/WEBP. Entries stay locked until deadline with optional anonymity.",
+      id: "Unggah PNG/JPG/WEBP resolusi asli. Galeri dikunci hingga tenggat & mendukung mode anonim.",
+    },
     x: 33,
     y: 40,
     beaconX: 86,
@@ -67,11 +78,16 @@ const CASSIOPEIA_STARS: CassiopeiaStar[] = [
   {
     id: 2,
     starName: "Gamma Cas",
-    shortLabel: "Poll & Vote",
-    title: "Extension Poll & 5-Tier Vote",
-    subtitle: "03 · Penilaian",
-    description:
-      "Poling +3 hari otomatis jika < 5 karya. Beri 1–5 tier dari Netherite (5pt) sampai Copper (1pt).",
+    shortLabel: { en: "Poll & Vote", id: "Poll & Vote" },
+    title: {
+      en: "Extension Poll & 5-Tier Voting",
+      id: "Extension Poll & 5-Tier Vote",
+    },
+    subtitle: { en: "03 · Voting", id: "03 · Penilaian" },
+    description: {
+      en: "Auto +3 day poll if fewer than 5 entries. Assign 1–5 priority tiers from Netherite (5pt) to Copper (1pt).",
+      id: "Poling +3 hari otomatis jika < 5 karya. Beri 1–5 tier dari Netherite (5pt) sampai Copper (1pt).",
+    },
     x: 49,
     y: 37,
     beaconX: 14,
@@ -82,11 +98,16 @@ const CASSIOPEIA_STARS: CassiopeiaStar[] = [
   {
     id: 3,
     starName: "Ruchbah",
-    shortLabel: "Hall of Fame",
-    title: "Reveal Pemenang & Arsip ZIP",
-    subtitle: "04 · Penobatan",
-    description:
-      "Identitas artist terbuka saat voting usai. Top 3 & Rank 4–6 tampil bersama arsip ZIP resolusi penuh.",
+    shortLabel: { en: "Hall of Fame", id: "Hall of Fame" },
+    title: {
+      en: "Winners Reveal & Lossless ZIP",
+      id: "Reveal Pemenang & Arsip ZIP",
+    },
+    subtitle: { en: "04 · Showcase", id: "04 · Penobatan" },
+    description: {
+      en: "Anonymous artists are revealed once voting closes. Top 3 & Ranks 4–6 shine with full-res ZIP archives.",
+      id: "Identitas artist terbuka saat voting usai. Top 3 & Rank 4–6 tampil bersama arsip ZIP resolusi penuh.",
+    },
     x: 62,
     y: 55,
     beaconX: 86,
@@ -97,11 +118,16 @@ const CASSIOPEIA_STARS: CassiopeiaStar[] = [
   {
     id: 4,
     starName: "Segin",
-    shortLabel: "Leaderboard",
-    title: "Poin Season Leaderboard",
-    subtitle: "05 · Klasemen Musim",
-    description:
-      "Placement points adil lintas edisi: 10 · 7 · 5 · 3 · 1 diakumulasi otomatis ke klasemen musim.",
+    shortLabel: { en: "Leaderboard", id: "Leaderboard" },
+    title: {
+      en: "Season Leaderboard Points",
+      id: "Poin Season Leaderboard",
+    },
+    subtitle: { en: "05 · Season Standings", id: "05 · Klasemen Musim" },
+    description: {
+      en: "Fair cross-edition placement points: 10 · 7 · 5 · 3 · 1 tallied automatically by half-year season.",
+      id: "Placement points adil lintas edisi: 10 · 7 · 5 · 3 · 1 diakumulasi otomatis per semester.",
+    },
     x: 82,
     y: 35,
     beaconX: 14,
@@ -152,6 +178,7 @@ function renderStarIcon(icon: CassiopeiaStar["icon"], warm?: boolean) {
 
 export default function HomePage() {
   const { scrollTo } = useSmoothScroll();
+  const { locale, t } = useLocale();
   const trackRef = useRef<HTMLDivElement | null>(null);
   const [progress, setProgress] = useState(0);
   const [dockSelectedIdx, setDockSelectedIdx] = useState(4);
@@ -344,18 +371,24 @@ export default function HomePage() {
           >
             <div className="mx-auto max-w-2xl space-y-5">
               <h1 className="text-4xl font-bold tracking-[-0.03em] text-[#F4F7FF] sm:text-[58px] sm:leading-[1.08]">
-                Berkarya.{" "}
+                {t("Draw here.", "Berkarya.")}{" "}
                 <span className="bg-gradient-to-r from-[#8FB0FF] via-[#F4F7FF] to-[#FFB27A] bg-clip-text text-transparent">
-                  Raih podium DTI.
+                  {t("Claim the DTI podium.", "Raih podium DTI.")}
                 </span>
               </h1>
 
               <p className="mx-auto max-w-lg text-base leading-relaxed text-[#AEB9D2] sm:text-lg">
-                Tema rutin, blind voting, dan leaderboard Divisi Gambar Inari.
+                {t(
+                  "Monthly prompts, blind tiered voting, and season standings for UKM Inari's Illustration Division.",
+                  "Tema rutin, blind voting, dan leaderboard Divisi Gambar Inari."
+                )}
               </p>
 
               <p className="text-sm font-medium text-[#F4F7FF]/85">
-                Resolusi asli tanpa kompresi.
+                {t(
+                  "Original resolution preserved without compression.",
+                  "Resolusi asli tanpa kompresi."
+                )}
               </p>
 
               <div className="flex flex-wrap items-center justify-center gap-3.5 pt-2">
@@ -366,13 +399,13 @@ export default function HomePage() {
                   }
                   className="rounded-[17.5px] bg-[#F4F7FF] px-7 py-3 text-sm font-semibold text-[#070B18] transition-colors hover:bg-white"
                 >
-                  Take the tour
+                  {t("Take the tour", "Mulai tur")}
                 </button>
                 <Link
                   href="/active"
                   className="rounded-[17.5px] border border-white/35 px-7 py-3 text-sm font-semibold text-[#F4F7FF] transition-colors hover:border-[#8FB0FF]/70 hover:bg-[#5D87FF]/10"
                 >
-                  Active Edition
+                  {t("Active Edition", "Edisi Aktif")}
                 </Link>
               </div>
             </div>
@@ -384,7 +417,7 @@ export default function HomePage() {
               }
               className="mt-14 inline-flex flex-col items-center gap-1.5 text-xs font-medium text-[#AEB9D2] transition-colors hover:text-[#F4F7FF]"
             >
-              <span>Lihat alur DTI</span>
+              <span>{t("Explore how DTI works", "Lihat alur DTI")}</span>
               <ChevronDown className="h-4 w-4 animate-bounce text-[#8FB0FF]" />
             </button>
           </div>
@@ -404,7 +437,7 @@ export default function HomePage() {
               </span>
               <span className="font-mono">
                 {isDocked
-                  ? "Klik bintang"
+                  ? t("Click a star", "Klik bintang")
                   : `${counterIdx + 1} / ${CASSIOPEIA_STARS.length}`}
               </span>
             </div>
@@ -497,7 +530,7 @@ export default function HomePage() {
                     type="button"
                     onClick={() => handleStarClick(idx)}
                     style={{ left: `${star.x}%`, top: `${star.y}%` }}
-                    aria-label={`${star.starName}: ${star.title}`}
+                    aria-label={`${star.starName}: ${star.title[locale]}`}
                     className="group absolute -translate-x-1/2 -translate-y-1/2 p-4 focus:outline-none"
                   >
                     <span
@@ -577,7 +610,7 @@ export default function HomePage() {
                           0.38 + m.litLevel * 0.48 + m.highlightLevel * 0.14,
                       }}
                     >
-                      {star.shortLabel}
+                      {star.shortLabel[locale]}
                     </span>
                   </button>
                 );
@@ -665,13 +698,13 @@ export default function HomePage() {
                         }`}
                       >
                         {renderStarIcon(star.icon, warm)}
-                        <span>{star.subtitle}</span>
+                        <span>{star.subtitle[locale]}</span>
                       </div>
                       <h2 className="text-2xl font-bold tracking-[-0.025em] text-[#F4F7FF] sm:text-3xl">
-                        {star.title}
+                        {star.title[locale]}
                       </h2>
                       <p className="text-sm leading-relaxed text-[#AEB9D2] sm:text-base">
-                        {star.description}
+                        {star.description[locale]}
                       </p>
                     </div>
                   </div>
@@ -691,13 +724,13 @@ export default function HomePage() {
                 }}
               >
                 <div className="mb-2.5 flex items-center justify-between gap-2 text-[11px] font-bold uppercase tracking-wider text-[#8FB0FF] sm:mb-3 sm:text-xs">
-                  <span>Alur DTI</span>
+                  <span>{t("DTI Flow", "Alur DTI")}</span>
                   <button
                     type="button"
                     onClick={scrollToCapabilities}
                     className="inline-flex shrink-0 items-center gap-1 font-medium normal-case text-[#AEB9D2] hover:text-[#F4F7FF]"
                   >
-                    Aturan ringkas
+                    {t("Quick rules", "Aturan ringkas")}
                     <ChevronDown className="h-3.5 w-3.5 text-[#8FB0FF]" />
                   </button>
                 </div>
@@ -731,7 +764,7 @@ export default function HomePage() {
                                     : "text-[#AEB9D2]"
                                 }`}
                               >
-                                {star.title}
+                                {star.title[locale]}
                               </span>
                             </span>
                             <span className="shrink-0 font-mono text-[10px] text-[#AEB9D2]/60">
@@ -740,7 +773,7 @@ export default function HomePage() {
                           </div>
                           {active && (
                             <p className="mt-1 pl-6 text-[11px] leading-relaxed text-[#AEB9D2] sm:mt-1.5 sm:text-xs">
-                              {star.description}
+                              {star.description[locale]}
                             </p>
                           )}
                         </button>
@@ -754,7 +787,7 @@ export default function HomePage() {
                     href="/active"
                     className="inline-flex items-center gap-1.5 rounded-[17.5px] bg-[#F2761B] px-4 py-2 text-xs font-semibold text-[#070B18] transition-colors hover:bg-[#ff852d] sm:px-5"
                   >
-                    Active Edition
+                    {t("Active Edition", "Edisi Aktif")}
                     <ArrowRight className="h-3.5 w-3.5" />
                   </Link>
                   <Link
@@ -777,17 +810,20 @@ export default function HomePage() {
       >
         <div className="max-w-xl space-y-2.5">
           <h2 className="text-3xl font-bold tracking-[-0.025em] text-[#F4F7FF] sm:text-[40px] sm:leading-[1.15]">
-            Simpel, adil, fokus ke karya.
+            {t("Simple, fair, artwork-first.", "Simpel, adil, fokus ke karya.")}
           </h2>
           <p className="text-sm text-[#AEB9D2] sm:text-base">
-            Ringkasan aturan main Draw to Impress Divisi Gambar Inari.
+            {t(
+              "Quick overview of Draw to Impress rules.",
+              "Ringkasan aturan main Draw to Impress Divisi Gambar Inari."
+            )}
           </p>
         </div>
 
         <div className="mt-12 grid grid-cols-1 gap-10 md:grid-cols-3">
           <div className="space-y-5">
             <h3 className="text-sm font-bold tracking-wide text-[#8FB0FF]">
-              Kualitas &amp; Privasi
+              {t("Quality & Privacy", "Kualitas & Privasi")}
             </h3>
             <ul className="space-y-5">
               <li className="fansky-rail pl-4">
@@ -796,16 +832,22 @@ export default function HomePage() {
                   Lossless Original
                 </h4>
                 <p className="mt-1 text-sm text-[#AEB9D2]">
-                  Preview ringan di grid, resolusi asli di lightbox &amp; download.
+                  {t(
+                    "Fast WebP previews in the grid, full original resolution in lightbox & downloads.",
+                    "Preview ringan di grid, resolusi asli di lightbox & download."
+                  )}
                 </p>
               </li>
               <li className="fansky-rail pl-4">
                 <h4 className="inline-flex items-center gap-2 text-base font-bold text-[#F4F7FF]">
                   <EyeOff className="h-4 w-4 text-[#8FB0FF]" />
-                  Blind &amp; Anonim
+                  {t("Blind & Anonymous", "Blind & Anonim")}
                 </h4>
                 <p className="mt-1 text-sm text-[#AEB9D2]">
-                  Karya terkunci saat submit dan nama anonim terbuka pas selesai.
+                  {t(
+                    "Submissions stay hidden until deadline; anonymous names reveal after voting.",
+                    "Karya terkunci saat submit dan nama anonim terbuka pas selesai."
+                  )}
                 </p>
               </li>
             </ul>
@@ -813,7 +855,7 @@ export default function HomePage() {
 
           <div className="space-y-5">
             <h3 className="text-sm font-bold tracking-wide text-[#8FB0FF]">
-              Mekanik Voting
+              {t("Voting Mechanics", "Mekanik Voting")}
             </h3>
             <ul className="space-y-5">
               <li className="fansky-rail pl-4">
@@ -822,7 +864,10 @@ export default function HomePage() {
                   5-Tier Priority
                 </h4>
                 <p className="mt-1 text-sm text-[#AEB9D2]">
-                  Alokasi 1–5 tier (Netherite 5pt → Copper 1pt), bebas self-vote.
+                  {t(
+                    "Assign 1–5 tiers (Netherite 5pt → Copper 1pt). Self-voting disabled.",
+                    "Alokasi 1–5 tier (Netherite 5pt → Copper 1pt), bebas self-vote."
+                  )}
                 </p>
               </li>
               <li className="fansky-rail pl-4">
@@ -831,7 +876,10 @@ export default function HomePage() {
                   Extension Poll
                 </h4>
                 <p className="mt-1 text-sm text-[#AEB9D2]">
-                  Otomatis buka poling +3 hari jika peserta masih kurang dari 5.
+                  {t(
+                    "Auto +3 day extension poll opens if fewer than 5 entries are submitted.",
+                    "Otomatis buka poling +3 hari jika peserta masih kurang dari 5."
+                  )}
                 </p>
               </li>
             </ul>
@@ -848,16 +896,22 @@ export default function HomePage() {
                   Placement Points
                 </h4>
                 <p className="mt-1 text-sm text-[#AEB9D2]">
-                  1st +10 · 2nd +7 · 3rd +5 · Rank 4–6 +3 · Submit sah +1.
+                  {t(
+                    "1st +10 · 2nd +7 · 3rd +5 · Top 6 +3 · Valid entry +1.",
+                    "1st +10 · 2nd +7 · 3rd +5 · Rank 4–6 +3 · Submit sah +1."
+                  )}
                 </p>
               </li>
               <li className="fansky-rail pl-4">
                 <h4 className="inline-flex items-center gap-2 text-base font-bold text-[#F4F7FF]">
                   <Trophy className="h-4 w-4 text-[#FFB27A]" />
-                  Tie-Breaker Transparan
+                  {t("Transparent Tie-Breakers", "Tie-Breaker Transparan")}
                 </h4>
                 <p className="mt-1 text-sm text-[#AEB9D2]">
-                  Seri diselesaikan lewat jumlah podium lalu total vote points.
+                  {t(
+                    "Ties resolve by podium count, then total vote points received.",
+                    "Seri diselesaikan lewat jumlah podium lalu total vote points."
+                  )}
                 </p>
               </li>
             </ul>
@@ -882,17 +936,20 @@ export default function HomePage() {
 
         <div className="relative mx-auto max-w-xl space-y-5">
           <h2 className="text-3xl font-bold tracking-[-0.025em] text-[#F4F7FF] sm:text-[44px] sm:leading-[1.12]">
-            Siap ikut edisi ini?
+            {t("Ready for this edition?", "Siap ikut edisi ini?")}
           </h2>
           <p className="text-sm text-[#AEB9D2] sm:text-base">
-            Lihat prompt berjalan di Active Edition atau pantau klasemen musim.
+            {t(
+              "Check the active prompt or browse the current season standings.",
+              "Lihat prompt berjalan di Edisi Aktif atau pantau klasemen musim."
+            )}
           </p>
           <div className="flex flex-wrap items-center justify-center gap-3.5 pt-2">
             <Link
               href="/active"
               className="inline-flex items-center gap-2 rounded-[17.5px] bg-[#F2761B] px-9 py-3.5 text-base font-semibold text-[#070B18] transition-colors hover:bg-[#ff852d]"
             >
-              Active Edition
+              {t("Active Edition", "Edisi Aktif")}
               <ArrowRight className="h-4 w-4" />
             </Link>
             <Link

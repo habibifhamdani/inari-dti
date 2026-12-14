@@ -1,7 +1,12 @@
+"use client";
+
 import Link from "next/link";
 import { Compass, Layers, Sparkles, Trophy } from "lucide-react";
+import { useLocale } from "@/context/LocaleContext";
 
 export function Footer() {
+  const { t } = useLocale();
+
   return (
     <footer className="border-t border-[#1F2430] bg-[#080A12] py-10 text-sm text-[#AEB9D2]">
       <div className="mx-auto grid max-w-7xl grid-cols-1 gap-8 px-4 sm:px-6 md:grid-cols-3">
@@ -20,13 +25,16 @@ export function Footer() {
             </div>
           </div>
           <p className="max-w-xs text-xs leading-relaxed text-[#AEB9D2]">
-            Draw to Impress · Divisi Gambar UKM Inari IPB.
+            {t(
+              "Draw to Impress · Illustration Division, UKM Inari IPB.",
+              "Draw to Impress · Divisi Gambar UKM Inari IPB."
+            )}
           </p>
         </div>
 
         <div className="space-y-2.5">
           <div className="text-xs font-bold uppercase tracking-wider text-[#8FB0FF]">
-            Navigasi
+            {t("Navigation", "Navigasi")}
           </div>
           <ul className="space-y-1.5 text-xs">
             <li>
@@ -35,7 +43,7 @@ export function Footer() {
                 className="inline-flex items-center gap-1.5 transition-colors hover:text-[#F4F7FF]"
               >
                 <Compass className="h-3.5 w-3.5 text-[#5D87FF]" />
-                Home &amp; Tour
+                {t("Home & Tour", "Beranda & Tur")}
               </Link>
             </li>
             <li>
@@ -44,7 +52,7 @@ export function Footer() {
                 className="inline-flex items-center gap-1.5 transition-colors hover:text-[#F4F7FF]"
               >
                 <Sparkles className="h-3.5 w-3.5 text-[#F2761B]" />
-                Active Edition
+                {t("Active Edition", "Edisi Aktif")}
               </Link>
             </li>
             <li>
@@ -62,7 +70,7 @@ export function Footer() {
                 className="inline-flex items-center gap-1.5 transition-colors hover:text-[#F4F7FF]"
               >
                 <Layers className="h-3.5 w-3.5 text-[#8FB0FF]" />
-                Archive
+                {t("Archive", "Arsip")}
               </Link>
             </li>
           </ul>
@@ -70,10 +78,13 @@ export function Footer() {
 
         <div className="space-y-2">
           <div className="text-xs font-bold uppercase tracking-wider text-[#8FB0FF]">
-            Poin Musim
+            {t("Season Points", "Poin Musim")}
           </div>
           <p className="font-mono text-xs text-[#AEB9D2]">
-            1st +10 · 2nd +7 · 3rd +5 · Top 6 +3 · Submit +1
+            {t(
+              "1st +10 · 2nd +7 · 3rd +5 · Top 6 +3 · Entry +1",
+              "Juara 1 +10 · 2 +7 · 3 +5 · Top 6 +3 · Submit +1"
+            )}
           </p>
         </div>
       </div>

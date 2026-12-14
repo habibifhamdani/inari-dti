@@ -5,11 +5,13 @@ import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 import { CheckCircle2, Loader2, MailCheck, Send, XCircle } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
+import { useLocale } from "@/context/LocaleContext";
 import { api, ApiError } from "@/lib/api";
 
 function VerifyEmailContent() {
   const searchParams = useSearchParams();
   const { user, refreshUser } = useAuth();
+  const { t } = useLocale();
 
   const id = searchParams.get("id");
   const hash = searchParams.get("hash");
@@ -40,7 +42,10 @@ function VerifyEmailContent() {
           setError(
             err instanceof ApiError
               ? err.message
-              : "Link verifikasi tidak valid atau sudah kedaluwarsa."
+              : t(
+                  "Verification link is invalid or has expired.",
+                  "Link verifikasi tidak valid atau sudah kedaluwarsa."
+                )
           );
         }
       } finally {
@@ -51,7 +56,7 @@ function VerifyEmailContent() {
     return () => {
       active = false;
     };
-  }, [id, hash, expires, signature, refreshUser]);
+  }, [id, hash, expires, signature, refreshUser, t]);
 
   const handleResend = async () => {
     setResending(true);
@@ -64,7 +69,10 @@ function VerifyEmailContent() {
       setError(
         err instanceof ApiError
           ? err.message
-          : "Gagal mengirim ulang email verifikasi."
+          : t(
+              "Failed to resend verification email.",
+              "Gagal mengirim ulang email verifikasi."
+            )
       );
     } finally {
       setResending(false);
@@ -78,34 +86,40 @@ function VerifyEmailContent() {
           <div className="space-y-3 py-6">
             <Loader2 className="mx-auto h-8 w-8 animate-spin text-[#F3F4F6]" />
             <h1 className="text-xl font-bold text-[#F3F4F6]">
-              Memverifikasi Email...
+              {t("Verifying Email...", "Memverifikasi Email...")}
             </h1>
             <p className="text-sm text-[#9CA3AF]">
-              Mohon tunggu sebentar, sedang memvalidasi signature token.
+              {t(
+                "Please wait while we validate your verification signature.",
+                "Mohon tunggu sebentar, sedang memvalidasi signature token."
+              )}
             </p>
           </div>
         ) : verifiedMessage || user?.is_verified ? (
           <div className="space-y-4 py-3">
             <CheckCircle2 className="mx-auto h-10 w-10 text-emerald-400" />
             <h1 className="text-xl font-bold text-[#F3F4F6]">
-              Email Terverifikasi
+              {t("Email Verified", "Email Terverifikasi")}
             </h1>
             <p className="text-sm text-[#9CA3AF]">
               {verifiedMessage ||
-                "Akun kamu sudah aktif. Kamu bisa langsung submit karya atau ikut voting."}
+                t(
+                  "Your account is now active. You can submit artworks and vote right away.",
+                  "Akun kamu sudah aktif. Kamu bisa langsung submit karya atau ikut voting."
+                )}
             </p>
             <Link
               href="/active"
               className="inline-flex w-full items-center justify-center rounded-xl bg-[#F2761B] px-4 py-2.5 text-sm font-semibold text-[#070B18] hover:bg-[#ff852d]"
             >
-              Masuk ke Active Edition
+              {t("Go to Active Edition", "Masuk ke Active Edition")}
             </Link>
           </div>
         ) : error ? (
           <div className="space-y-4 py-3">
             <XCircle className="mx-auto h-10 w-10 text-rose-400" />
             <h1 className="text-xl font-bold text-[#F3F4F6]">
-              Verifikasi Gagal
+              {t("Verification Failed", "Verifikasi Gagal")}
             </h1>
             <p className="text-sm text-rose-200">{error}</p>
             {user && (
@@ -120,7 +134,7 @@ function VerifyEmailContent() {
                 ) : (
                   <Send className="h-4 w-4" />
                 )}
-                Kirim Ulang Link Verifikasi
+                {t("Resend Verification Link", "Kirim Ulang Link Verifikasi")}
               </button>
             )}
           </div>
@@ -128,17 +142,23 @@ function VerifyEmailContent() {
           <div className="space-y-4 py-3">
             <MailCheck className="mx-auto h-10 w-10 text-[#F3F4F6]" />
             <h1 className="text-xl font-bold text-[#F3F4F6]">
-              Cek Inbox Email Kamu
+              {t("Check Your Email Inbox", "Cek Inbox Email Kamu")}
             </h1>
             <p className="text-sm text-[#9CA3AF]">
               {user ? (
                 <>
-                  Kami telah mengirim link verifikasi ke{" "}
-                  <strong className="text-[#F3F4F6]">{user.email}</strong>.
-                  Klik link tersebut sebelum mengirim karya atau voting.
+                  {t("We sent a verification link to", "Kami telah mengirim link verifikasi ke")}{" "}
+                  <strong className="text-[#F3F4F6]">{user.email}</strong>.{" "}
+                  {t(
+                    "Click the link before submitting artworks or voting.",
+                    "Klik link tersebut sebelum mengirim karya atau voting."
+                  )}
                 </>
               ) : (
-                "Buka link verifikasi yang dikirim ke email IPB/whitelist kamu."
+                t(
+                  "Open the verification link sent to your IPB/whitelisted email.",
+                  "Buka link verifikasi yang dikirim ke email IPB/whitelist kamu."
+                )
               )}
             </p>
 
@@ -160,7 +180,7 @@ function VerifyEmailContent() {
                 ) : (
                   <Send className="h-4 w-4" />
                 )}
-                Kirim Ulang Email Verifikasi
+                {t("Resend Verification Email", "Kirim Ulang Email Verifikasi")}
               </button>
             )}
 
@@ -168,7 +188,7 @@ function VerifyEmailContent() {
               href="/"
               className="block text-xs text-[#9CA3AF] hover:text-[#F3F4F6] hover:underline"
             >
-              Kembali ke Beranda
+              {t("Back to Home", "Kembali ke Beranda")}
             </Link>
           </div>
         )}

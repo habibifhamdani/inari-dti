@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { Avatar } from "@/components/Avatar";
 import { useAuth } from "@/context/AuthContext";
+import { useLocale } from "@/context/LocaleContext";
 import { api, ApiError } from "@/lib/api";
 import type { LeaderboardEntry, LeaderboardResponse } from "@/types/dti";
 
@@ -80,7 +81,16 @@ function PodiumBadges({ entry }: { entry: LeaderboardEntry }) {
 
 export default function LeaderboardPage() {
   const { user } = useAuth();
+  const { locale, t } = useLocale();
   const [selectedPeriod, setSelectedPeriod] = useState<string>("all");
+
+  const formatPeriodOptionLabel = (key: string, fallback: string) => {
+    if (locale !== "id") return fallback;
+    if (key === "all") return "Semua Waktu";
+    const m = /^(\d{4})-H([12])$/.exec(key);
+    if (m) return `Semester ${m[2]} ${m[1]}`;
+    return fallback;
+  };
   const [data, setData] = useState<LeaderboardResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -137,7 +147,10 @@ export default function LeaderboardPage() {
               Season Leaderboard
             </h1>
             <p className="max-w-xl text-sm text-[#AEB9D2] sm:text-base">
-              Akumulasi placement points dan partisipasi dari edisi DTI yang selesai.
+              {t(
+                "Placement points and participation tallied across completed DTI editions.",
+                "Akumulasi placement points dan partisipasi dari edisi DTI yang selesai."
+              )}
             </p>
           </div>
 
@@ -145,7 +158,7 @@ export default function LeaderboardPage() {
             <div className="flex shrink-0 items-center gap-4 text-right font-mono text-xs text-[#AEB9D2]">
               <div className="fansky-rail pl-3 text-left">
                 <div className="text-[10px] uppercase text-[#8FB0FF]">
-                  Edisi Selesai
+                  {t("Completed Editions", "Edisi Selesai")}
                 </div>
                 <div className="text-lg font-bold text-[#F4F7FF]">
                   {data.meta.completed_editions_count}
@@ -153,7 +166,7 @@ export default function LeaderboardPage() {
               </div>
               <div className="fansky-rail pl-3 text-left">
                 <div className="text-[10px] uppercase text-[#8FB0FF]">
-                  Artist Aktif
+                  {t("Active Artists", "Artist Aktif")}
                 </div>
                 <div className="text-lg font-bold text-[#F4F7FF]">
                   {data.meta.total_artists_count}
@@ -168,7 +181,7 @@ export default function LeaderboardPage() {
           <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0">
             <span className="mr-1 inline-flex shrink-0 items-center gap-1.5 text-xs font-semibold text-[#8FB0FF]">
               <CalendarRange className="h-3.5 w-3.5" />
-              Periode:
+              {t("Period:", "Periode:")}
             </span>
             {availablePeriods.length <= 6 ? (
               availablePeriods.map((opt) => {
@@ -189,7 +202,7 @@ export default function LeaderboardPage() {
                         : "border-white/12 bg-[#0D1326]/70 text-[#AEB9D2] hover:border-[#8FB0FF]/40 hover:text-[#F4F7FF]"
                     }`}
                   >
-                    {opt.label}
+                    {formatPeriodOptionLabel(opt.key, opt.label)}
                   </button>
                 );
               })
@@ -200,12 +213,12 @@ export default function LeaderboardPage() {
                   setLoading(true);
                   setSelectedPeriod(e.target.value);
                 }}
-                aria-label="Filter Periode Season Leaderboard"
+                aria-label={t("Filter Season Period", "Filter Periode Season Leaderboard")}
                 className="rounded-full border border-white/15 bg-[#0D1326] px-4 py-1.5 text-xs font-semibold text-[#F4F7FF] focus:border-[#8FB0FF]/60 focus:outline-none"
               >
                 {availablePeriods.map((opt) => (
                   <option key={opt.key} value={opt.key}>
-                    {opt.label}
+                    {formatPeriodOptionLabel(opt.key, opt.label)}
                   </option>
                 ))}
               </select>
@@ -227,7 +240,7 @@ export default function LeaderboardPage() {
               Top 6 +{rules.honorable_mention}
             </span>
             <span className="rounded-full border border-white/15 bg-white/5 px-2 py-0.5 font-mono text-[#AEB9D2]">
-              Submit +{rules.participant}
+              {t("Entry", "Submit")} +{rules.participant}
             </span>
           </div>
         </div>
@@ -253,14 +266,16 @@ export default function LeaderboardPage() {
             />
             <div>
               <div className="text-xs font-bold uppercase tracking-wider text-[#FFB27A]">
-                Posisi Kamu Saat Ini
+                {t("Your Current Standing", "Posisi Kamu Saat Ini")}
               </div>
               <div className="mt-0.5 flex flex-wrap items-center gap-2">
                 <span className="text-lg font-bold text-[#F4F7FF]">
                   {myStanding.user.name}
                 </span>
                 <span className="rounded-full border border-[#F2761B]/45 bg-[#F2761B]/15 px-2.5 py-0.5 font-mono text-xs font-bold text-[#FFB27A]">
-                  {myStanding.rank ? `Rank #${myStanding.rank}` : "Belum Berperingkat"}
+                  {myStanding.rank
+                    ? `Rank #${myStanding.rank}`
+                    : t("Unranked", "Belum Berperingkat")}
                 </span>
               </div>
             </div>
@@ -269,7 +284,7 @@ export default function LeaderboardPage() {
           <div className="flex flex-wrap items-center gap-6 font-mono">
             <div>
               <div className="text-[10px] uppercase text-[#AEB9D2]">
-                DTI Diikuti
+                {t("Editions", "DTI Diikuti")}
               </div>
               <div className="text-base font-bold text-[#F4F7FF]">
                 {myStanding.editions_participated}
@@ -285,7 +300,7 @@ export default function LeaderboardPage() {
             </div>
             <div>
               <div className="text-[10px] uppercase text-[#FFB27A]">
-                Season Points
+                {t("Season Points", "Poin Musim")}
               </div>
               <div className="text-2xl font-bold text-[#F4F7FF]">
                 {myStanding.season_points}
@@ -298,31 +313,41 @@ export default function LeaderboardPage() {
       {loading ? (
         <div className="flex items-center gap-2.5 py-16 text-sm text-[#AEB9D2]">
           <Loader2 className="h-4 w-4 animate-spin text-[#8FB0FF]" />
-          Menghitung poin Season Leaderboard...
+          {t("Calculating standings...", "Menghitung poin Season Leaderboard...")}
         </div>
       ) : entries.length === 0 ? (
         <div className="fansky-rail bg-[#0D1326]/55 px-6 py-16 text-center">
           <Trophy className="mx-auto h-8 w-8 text-[#8FB0FF]" />
           <h2 className="mt-4 text-lg font-bold text-[#F4F7FF]">
-            Belum Ada Edisi Selesai ({periodLabel})
+            {t("No Completed Editions", "Belum Ada Edisi Selesai")} (
+            {formatPeriodOptionLabel(selectedPeriod, periodLabel)})
           </h2>
           <p className="mx-auto mt-1.5 max-w-sm text-sm text-[#AEB9D2]">
             {selectedPeriod === "all"
-              ? "Klasemen otomatis terisi setelah edisi pertama selesai voting."
-              : `Belum ada edisi yang selesai pada periode ${periodLabel}.`}
+              ? t(
+                  "Standings populate automatically once the first edition finishes voting.",
+                  "Klasemen otomatis terisi setelah edisi pertama selesai voting."
+                )
+              : t(
+                  `No completed editions found in ${periodLabel}.`,
+                  `Belum ada edisi yang selesai pada periode ${formatPeriodOptionLabel(
+                    selectedPeriod,
+                    periodLabel
+                  )}.`
+                )}
           </p>
           <div className="mt-6 flex justify-center gap-3">
             <Link
               href="/active"
               className="rounded-[17.5px] bg-[#F2761B] px-6 py-2.5 text-sm font-semibold text-[#070B18] transition-colors hover:bg-[#ff852d]"
             >
-              Active Edition
+              {t("Active Edition", "Edisi Aktif")}
             </Link>
             <Link
               href="/"
               className="rounded-[17.5px] border border-white/25 px-5 py-2.5 text-sm font-semibold text-[#F4F7FF] hover:border-[#8FB0FF]/60"
             >
-              Lihat Tour
+              {t("View Tour", "Lihat Tur")}
             </Link>
           </div>
         </div>
@@ -334,7 +359,7 @@ export default function LeaderboardPage() {
               <div className="flex items-center gap-2">
                 <Crown className="h-5 w-5 text-[#FFB27A]" />
                 <h2 className="text-xl font-bold tracking-[-0.02em] text-[#F4F7FF]">
-                  Top Artists · Musim Ini
+                  {t("Top Artists", "Top Artists · Musim Ini")}
                 </h2>
               </div>
 
@@ -374,7 +399,8 @@ export default function LeaderboardPage() {
                             {entry.user.name}
                           </h3>
                           <p className="text-xs text-[#AEB9D2]">
-                            {entry.editions_participated} DTI diikuti ·{" "}
+                            {entry.editions_participated}{" "}
+                            {t("editions", "DTI diikuti")} ·{" "}
                             {entry.total_vote_points} vote pts
                           </p>
                         </div>
@@ -396,11 +422,14 @@ export default function LeaderboardPage() {
               <div className="flex items-center gap-2">
                 <Award className="h-5 w-5 text-[#8FB0FF]" />
                 <h2 className="text-lg font-bold tracking-[-0.02em] text-[#F4F7FF]">
-                  Klasemen Lengkap
+                  {t("Full Standings", "Klasemen Lengkap")}
                 </h2>
               </div>
               <span className="font-mono text-xs text-[#AEB9D2]">
-                Tie-breaker: 1st Podium → Top 3 → Total Vote Pts → DTI Diikuti
+                {t(
+                  "Tie-breaker: 1st Podiums → Top 3 → Total Vote Pts → Editions",
+                  "Tie-breaker: 1st Podium → Top 3 → Total Vote Pts → DTI Diikuti"
+                )}
               </span>
             </div>
 
@@ -476,7 +505,7 @@ export default function LeaderboardPage() {
                         <div className="min-w-[64px] text-right">
                           <div className="inline-flex items-center gap-1 text-[10px] text-[#FFB27A]">
                             <Flame className="h-3 w-3" />
-                            POIN
+                            {t("PTS", "POIN")}
                           </div>
                           <div className="text-base font-bold text-[#F4F7FF]">
                             {entry.season_points}

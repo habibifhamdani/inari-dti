@@ -1,6 +1,7 @@
 "use client";
 
 import { Check, Loader2, Sparkles, X } from "lucide-react";
+import { useLocale } from "@/context/LocaleContext";
 import { VOTE_TIERS } from "@/lib/tiers";
 import type { Submission, TierPoints } from "@/types/dti";
 
@@ -25,6 +26,7 @@ export function VotingDock({
   onClearSlot,
   onSubmitVotes,
 }: VotingDockProps) {
+  const { t } = useLocale();
   const submissionsById = new Map(submissions.map((s) => [s.id, s]));
 
   const filledEntries = VOTE_TIERS.filter((tier) => selectedTiers[tier.points] !== undefined);
@@ -92,8 +94,8 @@ export function VotingDock({
                       {assignedSubmission
                         ? assignedSubmission.author.name
                         : isSlotActive
-                        ? "Klik karya..."
-                        : "Kosong"}
+                        ? t("Pick an entry...", "Klik karya...")
+                        : t("Empty", "Kosong")}
                     </p>
                   </div>
                 </button>
@@ -102,7 +104,10 @@ export function VotingDock({
                   <button
                     type="button"
                     onClick={() => onClearSlot(tier.points)}
-                    title={`Kosongkan slot ${tier.name}`}
+                    title={t(
+                      `Clear ${tier.name} slot`,
+                      `Kosongkan slot ${tier.name}`
+                    )}
                     className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-[#0E1015]/60 text-[#9CA3AF] hover:bg-[#0E1015] hover:text-[#F3F4F6]"
                   >
                     <X className="h-3.5 w-3.5" />
@@ -124,10 +129,10 @@ export function VotingDock({
             </div>
             <p className="text-[11px] text-[#9CA3AF]">
               {hasUnsavedChanges
-                ? "Ada perubahan belum disimpan"
+                ? t("Unsaved changes", "Ada perubahan belum disimpan")
                 : filledEntries.length > 0
-                ? "Ballot tersimpan"
-                : "Pilih 1–5 karya favorit"}
+                ? t("Ballot saved", "Ballot tersimpan")
+                : t("Pick 1–5 favorite entries", "Pilih 1–5 karya favorit")}
             </p>
           </div>
 
@@ -140,12 +145,12 @@ export function VotingDock({
             {submitting ? (
               <>
                 <Loader2 className="h-4 w-4 animate-spin" />
-                Saving...
+                {t("Saving...", "Menyimpan...")}
               </>
             ) : (
               <>
                 <Check className="h-4 w-4" />
-                Submit Votes
+                {t("Submit Votes", "Simpan Voting")}
               </>
             )}
           </button>
