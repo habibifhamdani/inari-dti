@@ -8,6 +8,7 @@ use App\Http\Requests\Admin\StoreEditionRequest;
 use App\Http\Requests\Admin\UpdateEditionRequest;
 use App\Http\Resources\DtiEditionResource;
 use App\Models\DtiEdition;
+use App\Models\EditionReferenceImage;
 use App\Models\Submission;
 use App\Services\ImageStorageService;
 use App\Services\LeaderboardService;
@@ -22,7 +23,8 @@ class EditionController extends Controller
     public function index(): JsonResponse
     {
         $editions = DtiEdition::query()
-            ->withCount(['visibleSubmissions', 'submissions', 'votes'])
+            ->with('referenceImages')
+            ->withCount(['visibleSubmissions', 'submissions', 'votes', 'comments'])
             ->orderByDesc('created_at')
             ->get();
 
@@ -46,17 +48,28 @@ class EditionController extends Controller
             'voting_deadline' => $validated['voting_deadline'],
         ]);
 
-        if ($request->hasFile('reference_image')) {
-            $uploaded = $storage->uploadReferenceImage($request->file('reference_image'), $edition->id);
-            $edition->update([
-                'reference_image_url' => $uploaded['url'],
-                'reference_image_path' => $uploaded['path'],
+        $uploadedFiles = [];
+        if ($request->hasFile('reference_images')) {
+            $files = $request->file('reference_images');
+            $uploadedFiles = is_array($files) ? $files : [$files];
+        } elseif ($request->hasFile('reference_image')) {
+            $uploadedFiles = [$request->file('reference_image')];
+        }
+
+        foreach (array_values($uploadedFiles) as $idx => $file) {
+            $uploaded = $storage->uploadReferenceImage($file, $edition->id);
+            $edition->referenceImages()->create([
+                'image_url' => $uploaded['url'],
+                'image_path' => $uploaded['path'],
+                'sort_order' => $idx,
             ]);
         }
 
+        $this->syncPrimaryReferenceImage($edition);
+
         return response()->json([
             'message' => 'Edisi DTI berhasil dibuat.',
-            'edition' => new DtiEditionResource($edition->fresh()),
+            'edition' => new DtiEditionResource($edition->fresh('referenceImages')),
         ], Response::HTTP_CREATED);
     }
 
@@ -66,33 +79,85 @@ class EditionController extends Controller
         ImageStorageService $storage,
     ): JsonResponse {
         $validated = $request->validated();
+        $pathsToDelete = [];
 
-        $oldRefPath = null;
-
-        if ($request->boolean('remove_reference_image') && $edition->reference_image_path !== null) {
-            $oldRefPath = $edition->reference_image_path;
-            $validated['reference_image_url'] = null;
-            $validated['reference_image_path'] = null;
+        if ($request->boolean('remove_reference_image')) {
+            foreach ($edition->referenceImages()->get() as $refImg) {
+                if ($refImg->image_path !== '') {
+                    $pathsToDelete[] = $refImg->image_path;
+                }
+            }
+            if ($edition->reference_image_path !== null) {
+                $pathsToDelete[] = $edition->reference_image_path;
+            }
+            $edition->referenceImages()->delete();
         }
 
-        if ($request->hasFile('reference_image')) {
-            $oldRefPath = $edition->reference_image_path;
-            $uploaded = $storage->uploadReferenceImage($request->file('reference_image'), $edition->id);
-            $validated['reference_image_url'] = $uploaded['url'];
-            $validated['reference_image_path'] = $uploaded['path'];
+        $removeIds = array_map('intval', (array) ($validated['remove_reference_image_ids'] ?? []));
+        if ($removeIds !== []) {
+            $toRemove = $edition->referenceImages()->whereIn('id', $removeIds)->get();
+            foreach ($toRemove as $refImg) {
+                if ($refImg->image_path !== '') {
+                    $pathsToDelete[] = $refImg->image_path;
+                }
+                $refImg->delete();
+            }
         }
 
-        unset($validated['reference_image'], $validated['remove_reference_image']);
+        $newFiles = [];
+        if ($request->hasFile('reference_images')) {
+            $files = $request->file('reference_images');
+            $newFiles = is_array($files) ? $files : [$files];
+        } elseif ($request->hasFile('reference_image')) {
+            // Legacy single upload replaces existing reference images
+            foreach ($edition->referenceImages()->get() as $refImg) {
+                if ($refImg->image_path !== '') {
+                    $pathsToDelete[] = $refImg->image_path;
+                }
+            }
+            if ($edition->reference_image_path !== null) {
+                $pathsToDelete[] = $edition->reference_image_path;
+            }
+            $edition->referenceImages()->delete();
+            $newFiles = [$request->file('reference_image')];
+        }
+
+        if ($newFiles !== []) {
+            $existingCount = $edition->referenceImages()->count();
+            if ($existingCount + count($newFiles) > 8) {
+                return response()->json([
+                    'message' => 'Maksimal 8 reference visual per edisi.',
+                ], Response::HTTP_UNPROCESSABLE_ENTITY);
+            }
+
+            $nextOrder = ((int) $edition->referenceImages()->max('sort_order')) + 1;
+            foreach (array_values($newFiles) as $offset => $file) {
+                $uploaded = $storage->uploadReferenceImage($file, $edition->id);
+                $edition->referenceImages()->create([
+                    'image_url' => $uploaded['url'],
+                    'image_path' => $uploaded['path'],
+                    'sort_order' => $nextOrder + $offset,
+                ]);
+            }
+        }
+
+        unset(
+            $validated['reference_image'],
+            $validated['reference_images'],
+            $validated['remove_reference_image'],
+            $validated['remove_reference_image_ids'],
+        );
 
         $edition->update($validated);
+        $this->syncPrimaryReferenceImage($edition);
 
-        if ($oldRefPath !== null) {
-            $storage->deletePaths([$oldRefPath]);
+        if ($pathsToDelete !== []) {
+            $storage->deletePaths(array_values(array_unique($pathsToDelete)));
         }
 
         return response()->json([
             'message' => 'Edisi DTI berhasil diperbarui.',
-            'edition' => new DtiEditionResource($edition->fresh()),
+            'edition' => new DtiEditionResource($edition->fresh('referenceImages')),
         ]);
     }
 
@@ -103,13 +168,19 @@ class EditionController extends Controller
             ->flatMap(fn (Submission $s) => [$s->image_path, $s->thumbnail_path])
             ->all();
 
+        foreach ($edition->referenceImages()->pluck('image_path') as $refPath) {
+            if (is_string($refPath) && $refPath !== '') {
+                $paths[] = $refPath;
+            }
+        }
+
         if ($edition->reference_image_path !== null) {
             $paths[] = $edition->reference_image_path;
         }
 
         $edition->delete();
 
-        $storage->deletePaths($paths);
+        $storage->deletePaths(array_values(array_unique($paths)));
 
         LeaderboardService::clearCache();
 
@@ -256,6 +327,17 @@ class EditionController extends Controller
         return response()->json([
             'message' => 'Status edisi berhasil diubah oleh Admin.',
             'edition' => new DtiEditionResource($edition->fresh()),
+        ]);
+    }
+
+    private function syncPrimaryReferenceImage(DtiEdition $edition): void
+    {
+        /** @var EditionReferenceImage|null $first */
+        $first = $edition->referenceImages()->first();
+
+        $edition->update([
+            'reference_image_url' => $first?->image_url,
+            'reference_image_path' => $first?->image_path,
         ]);
     }
 

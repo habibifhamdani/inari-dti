@@ -23,7 +23,8 @@ class EditionController extends Controller
     {
         $editions = DtiEdition::query()
             ->where('status', '!=', EditionStatus::Draft->value)
-            ->withCount('visibleSubmissions')
+            ->with('referenceImages')
+            ->withCount(['visibleSubmissions', 'comments'])
             ->orderByDesc('created_at')
             ->get();
 
@@ -35,6 +36,8 @@ class EditionController extends Controller
     public function active(Request $request, StandingsService $standingsService): JsonResponse
     {
         $edition = DtiEdition::query()
+            ->with('referenceImages')
+            ->withCount(['visibleSubmissions', 'comments'])
             ->whereIn('status', [
                 EditionStatus::SubmissionOpen->value,
                 EditionStatus::ExtensionPoll->value,
@@ -45,6 +48,8 @@ class EditionController extends Controller
 
         if ($edition === null) {
             $edition = DtiEdition::query()
+                ->with('referenceImages')
+                ->withCount(['visibleSubmissions', 'comments'])
                 ->where('status', EditionStatus::Completed->value)
                 ->orderByDesc('created_at')
                 ->first();
@@ -71,6 +76,8 @@ class EditionController extends Controller
         StandingsService $standingsService,
     ): JsonResponse {
         $edition = DtiEdition::query()
+            ->with('referenceImages')
+            ->withCount(['visibleSubmissions', 'comments'])
             ->where('slug', $slug)
             ->firstOrFail();
 

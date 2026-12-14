@@ -1,6 +1,7 @@
 export type UserRole = "superadmin" | "admin" | "member";
 
 export type BlacklistLevel =
+  | "comment_blocked"
   | "upload_blocked"
   | "interaction_blocked"
   | "full_ban";
@@ -40,17 +41,39 @@ export interface ExtensionPollSummary {
   user_vote: boolean | null;
 }
 
+export interface ReferenceImageItem {
+  id: number;
+  url: string;
+  sort_order: number;
+}
+
+export interface EditionCommentEntry {
+  id: number;
+  edition_id: number;
+  body: string;
+  author: {
+    id: number | null;
+    name: string;
+    role: UserRole;
+    avatar_url: string | null;
+  };
+  can_delete: boolean;
+  created_at: string | null;
+}
+
 export interface DtiEdition {
   id: number;
   title: string;
   slug: string;
   prompt: string;
   reference_image_url: string | null;
+  reference_images?: ReferenceImageItem[];
   status: EditionStatus;
   submission_deadline: string;
   poll_deadline: string | null;
   voting_deadline: string;
   visible_submissions_count: number;
+  comments_count?: number;
   submissions_locked?: boolean;
   extension_poll: ExtensionPollSummary | null;
   created_at: string | null;

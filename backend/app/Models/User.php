@@ -72,9 +72,23 @@ class User extends Authenticatable implements MustVerifyEmail
         ], true);
     }
 
+    public function isCommentBlocked(): bool
+    {
+        return in_array($this->blacklistLevel(), [
+            BlacklistLevel::CommentBlocked,
+            BlacklistLevel::InteractionBlocked,
+            BlacklistLevel::FullBan,
+        ], true);
+    }
+
     public function isFullyBanned(): bool
     {
         return $this->blacklistLevel() === BlacklistLevel::FullBan;
+    }
+
+    public function comments(): HasMany
+    {
+        return $this->hasMany(EditionComment::class);
     }
 
     public function submissions(): HasMany

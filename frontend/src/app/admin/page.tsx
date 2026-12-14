@@ -122,7 +122,8 @@ export default function AdminPage() {
   const [status, setStatus] = useState<EditionStatus>("submission_open");
   const [submissionDeadline, setSubmissionDeadline] = useState("");
   const [votingDeadline, setVotingDeadline] = useState("");
-  const [referenceFile, setReferenceFile] = useState<File | null>(null);
+  const [referenceFiles, setReferenceFiles] = useState<File[]>([]);
+  const [removedRefIds, setRemovedRefIds] = useState<number[]>([]);
   const [savingEdition, setSavingEdition] = useState(false);
 
   // Whitelist Form State
@@ -256,7 +257,8 @@ export default function AdminPage() {
     const voteDefault = new Date(Date.now() + 14 * 86400 * 1000).toISOString();
     setSubmissionDeadline(toLocalDatetimeInput(subDefault));
     setVotingDeadline(toLocalDatetimeInput(voteDefault));
-    setReferenceFile(null);
+    setReferenceFiles([]);
+    setRemovedRefIds([]);
     setShowEditionForm(true);
   };
 
@@ -273,7 +275,8 @@ export default function AdminPage() {
     setStatus(edition.status);
     setSubmissionDeadline(toLocalDatetimeInput(edition.submission_deadline));
     setVotingDeadline(toLocalDatetimeInput(edition.voting_deadline));
-    setReferenceFile(null);
+    setReferenceFiles([]);
+    setRemovedRefIds([]);
     setShowEditionForm(true);
   };
 
@@ -293,8 +296,11 @@ export default function AdminPage() {
         new Date(submissionDeadline).toISOString()
       );
       formData.append("voting_deadline", new Date(votingDeadline).toISOString());
-      if (referenceFile) {
-        formData.append("reference_image", referenceFile);
+      for (const file of referenceFiles) {
+        formData.append("reference_images[]", file);
+      }
+      for (const id of removedRefIds) {
+        formData.append("remove_reference_image_ids[]", String(id));
       }
 
       const res = editingEdition
@@ -610,16 +616,94 @@ export default function AdminPage() {
         </div>
       </div>
 
-      <div>
-        <label className="mb-1 block text-xs text-[#9CA3AF]">
-          Reference Image (Opsional, PNG/JPG/WEBP maks 10MB)
+      <div className="space-y-3">
+        <label className="block text-xs text-[#9CA3AF]">
+          Reference Visuals (Opsional, bisa lebih dari satu · maks 8 gambar, PNG/JPG/WEBP maks 10MB)
         </label>
         <input
           type="file"
+          multiple
           accept="image/png,image/jpeg,image/webp"
-          onChange={(e) => setReferenceFile(e.target.files?.[0] ?? null)}
+          onChange={(e) => {
+            const picked = Array.from(e.target.files ?? []);
+            if (picked.length > 0) {
+              setReferenceFiles((prev) => [...prev, ...picked].slice(0, 8));
+            }
+            e.target.value = "";
+          }}
           className="block w-full text-xs text-[#9CA3AF] file:mr-3 file:rounded-lg file:border file:border-white/15 file:bg-[#0E1015] file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-[#F3F4F6]"
         />
+
+        {/* Existing reference images when editing */}
+        {editingEdition?.reference_images &&
+          editingEdition.reference_images.filter(
+            (img) => img.id > 0 && !removedRefIds.includes(img.id)
+          ).length > 0 && (
+            <div className="space-y-1.5">
+              <div className="font-mono text-[11px] text-[#9CA3AF]">
+                Reference saat ini:
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {editingEdition.reference_images
+                  .filter(
+                    (img) => img.id > 0 && !removedRefIds.includes(img.id)
+                  )
+                  .map((img) => (
+                    <div
+                      key={img.id}
+                      className="relative h-16 w-16 overflow-hidden rounded-xl border border-white/15 bg-[#0E1015]"
+                    >
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={img.url}
+                        alt="Existing Reference"
+                        className="h-full w-full object-cover"
+                      />
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setRemovedRefIds((prev) => [...prev, img.id])
+                        }
+                        title="Hapus reference ini"
+                        className="absolute right-1 top-1 inline-flex h-5 w-5 items-center justify-center rounded-full bg-black/80 text-[10px] font-bold text-rose-300 hover:bg-rose-500 hover:text-white"
+                      >
+                        ×
+                      </button>
+                    </div>
+                  ))}
+              </div>
+            </div>
+          )}
+
+        {/* Newly queued files */}
+        {referenceFiles.length > 0 && (
+          <div className="space-y-1.5">
+            <div className="font-mono text-[11px] text-[#8FB0FF]">
+              Akan ditambahkan ({referenceFiles.length} file):
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {referenceFiles.map((file, idx) => (
+                <div
+                  key={`${file.name}-${idx}`}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-[#0E1015] px-2.5 py-1 text-xs text-[#F3F4F6]"
+                >
+                  <span className="max-w-[140px] truncate">{file.name}</span>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setReferenceFiles((prev) =>
+                        prev.filter((_, i) => i !== idx)
+                      )
+                    }
+                    className="text-rose-300 hover:text-rose-200"
+                  >
+                    ×
+                  </button>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
       </div>
 
       <div className="flex justify-end gap-2">
@@ -1071,11 +1155,14 @@ export default function AdminPage() {
                   }
                   className="w-full rounded-xl border border-white/10 bg-[#0E1015] px-3.5 py-2.5 text-sm text-[#F3F4F6]"
                 >
+                  <option value="comment_blocked">
+                    Comment Blocked (Tidak bisa menulis komentar)
+                  </option>
                   <option value="upload_blocked">
                     Upload Blocked (Tidak bisa upload karya)
                   </option>
                   <option value="interaction_blocked">
-                    Upload &amp; Vote Blocked (Tidak bisa upload &amp; vote)
+                    Interaction Blocked (Tidak bisa upload, vote, &amp; komentar)
                   </option>
                   <option value="full_ban">
                     Full Platform Ban (Tidak bisa akses sama sekali)

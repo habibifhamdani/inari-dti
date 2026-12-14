@@ -34,7 +34,11 @@ class UpdateEditionRequest extends FormRequest
             'poll_deadline' => ['nullable', 'date'],
             'voting_deadline' => ['sometimes', 'date'],
             'reference_image' => ['nullable', 'file', 'mimes:png,jpg,jpeg,webp', 'max:10240'],
+            'reference_images' => ['nullable', 'array', 'max:8'],
+            'reference_images.*' => ['file', 'mimes:png,jpg,jpeg,webp', 'max:10240'],
             'remove_reference_image' => ['sometimes', 'boolean'],
+            'remove_reference_image_ids' => ['nullable', 'array'],
+            'remove_reference_image_ids.*' => ['integer'],
         ];
     }
 }

@@ -2,6 +2,7 @@ import type {
   BlacklistedUserEntry,
   BlacklistLevel,
   DtiEdition,
+  EditionCommentEntry,
   EditionDetailResponse,
   EditionStatus,
   ExtensionPollSummary,
@@ -233,6 +234,28 @@ export const api = {
 
   leaderboard: {
     get: () => request<LeaderboardResponse>("/leaderboard"),
+  },
+
+  comments: {
+    list: (editionId: number) =>
+      request<{ comments: EditionCommentEntry[] }>(
+        `/editions/${editionId}/comments`
+      ),
+    create: (editionId: number, body: string) =>
+      request<{ message: string; comment: EditionCommentEntry }>(
+        `/editions/${editionId}/comments`,
+        {
+          method: "POST",
+          body: JSON.stringify({ body }),
+        }
+      ),
+    remove: (editionId: number, commentId: number) =>
+      request<{ message: string }>(
+        `/editions/${editionId}/comments/${commentId}`,
+        {
+          method: "DELETE",
+        }
+      ),
   },
 
   submissions: {

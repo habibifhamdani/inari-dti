@@ -53,6 +53,18 @@ class DtiEdition extends Model
         return $this->hasMany(Vote::class, 'edition_id');
     }
 
+    public function referenceImages(): HasMany
+    {
+        return $this->hasMany(EditionReferenceImage::class, 'edition_id')
+            ->orderBy('sort_order')
+            ->orderBy('id');
+    }
+
+    public function comments(): HasMany
+    {
+        return $this->hasMany(EditionComment::class, 'edition_id');
+    }
+
     public function isSubmissionWindowActive(): bool
     {
         return $this->status === EditionStatus::SubmissionOpen

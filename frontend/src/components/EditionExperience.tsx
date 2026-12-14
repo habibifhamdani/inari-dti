@@ -5,6 +5,8 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   AlertTriangle,
   CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
   Compass,
   ImageIcon,
   Info,
@@ -12,9 +14,11 @@ import {
   Lock,
   RefreshCw,
   Upload,
+  X,
 } from "lucide-react";
 import { ArtworkLightbox } from "@/components/ArtworkLightbox";
 import { CountdownTimer } from "@/components/CountdownTimer";
+import { EditionComments } from "@/components/EditionComments";
 import { ExtensionPollCard } from "@/components/ExtensionPollCard";
 import { HallOfFamePodium } from "@/components/HallOfFamePodium";
 import { MasonryGallery } from "@/components/MasonryGallery";
@@ -72,7 +76,10 @@ export function EditionExperience({ slug }: EditionExperienceProps) {
 
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const [showSubmitModal, setShowSubmitModal] = useState(false);
-  const [showReferenceModal, setShowReferenceModal] = useState(false);
+  const [activeRefIndex, setActiveRefIndex] = useState(0);
+  const [referenceLightboxIndex, setReferenceLightboxIndex] = useState<
+    number | null
+  >(null);
 
   const fetchEdition = useCallback(async () => {
     try {
@@ -290,11 +297,26 @@ export function EditionExperience({ slug }: EditionExperienceProps) {
   } = data;
   const isVerifiedUser = Boolean(user && user.is_verified);
   const blacklistLevel = user?.blacklist?.level ?? null;
-  const isUploadBlocked = blacklistLevel !== null;
+  const isUploadBlocked =
+    blacklistLevel === "upload_blocked" ||
+    blacklistLevel === "interaction_blocked" ||
+    blacklistLevel === "full_ban";
   const isVotingBlocked =
     blacklistLevel === "interaction_blocked" || blacklistLevel === "full_ban";
   const canVote =
     edition.status === "voting_open" && isVerifiedUser && !isVotingBlocked;
+
+  const referenceImages =
+    edition.reference_images && edition.reference_images.length > 0
+      ? edition.reference_images
+      : edition.reference_image_url
+      ? [{ id: 0, url: edition.reference_image_url, sort_order: 0 }]
+      : [];
+  const safeRefIndex =
+    referenceImages.length > 0
+      ? Math.min(activeRefIndex, referenceImages.length - 1)
+      : 0;
+  const activeReference = referenceImages[safeRefIndex] ?? null;
 
   const activeDeadline =
     edition.status === "submission_open"
@@ -342,9 +364,11 @@ export function EditionExperience({ slug }: EditionExperienceProps) {
             <span className="font-semibold">
               Akun kamu terkena pembatasan blacklist ({user.blacklist.level}):
             </span>{" "}
-            {user.blacklist.level === "upload_blocked"
+            {user.blacklist.level === "comment_blocked"
+              ? "Kamu tidak dapat menulis komentar pada edisi DTI."
+              : user.blacklist.level === "upload_blocked"
               ? "Kamu tidak dapat mengupload karya pada edisi DTI."
-              : "Kamu tidak dapat mengupload karya maupun melakukan voting."}
+              : "Kamu tidak dapat mengupload karya, melakukan voting, maupun berkomentar."}
             {user.blacklist.reason && (
               <span className="block text-xs text-rose-200/80">
                 Alasan: {user.blacklist.reason}
@@ -443,28 +467,59 @@ export function EditionExperience({ slug }: EditionExperienceProps) {
             </div>
           </div>
 
-          {/* Optional Reference Image */}
-          {edition.reference_image_url && (
-            <div className="w-full shrink-0 lg:w-80">
+          {/* Reference Visuals Gallery (1 or multiple images) */}
+          {activeReference && (
+            <div className="w-full shrink-0 space-y-2.5 lg:w-80">
               <button
                 type="button"
-                onClick={() => setShowReferenceModal(true)}
+                onClick={() => setReferenceLightboxIndex(safeRefIndex)}
                 className="group relative block w-full overflow-hidden rounded-2xl border border-white/12 bg-[#0D1326] text-left shadow-[0_0_50px_rgba(93,135,255,0.12)] transition-colors hover:border-[#8FB0FF]/45"
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src={edition.reference_image_url}
-                  alt="Reference Prompt"
+                  src={activeReference.url}
+                  alt={`Reference Visual ${safeRefIndex + 1}`}
                   className="max-h-60 w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
                 />
                 <div className="flex items-center justify-between border-t border-white/[0.08] px-3.5 py-2.5 text-xs text-[#AEB9D2]">
                   <span className="inline-flex items-center gap-1.5 font-medium text-[#8FB0FF]">
                     <ImageIcon className="h-3.5 w-3.5" />
                     Reference Visual
+                    {referenceImages.length > 1 && (
+                      <span className="font-mono text-[11px] text-[#AEB9D2]">
+                        ({safeRefIndex + 1}/{referenceImages.length})
+                      </span>
+                    )}
                   </span>
-                  <span className="text-[11px] font-semibold text-[#F4F7FF]">Zoom</span>
+                  <span className="text-[11px] font-semibold text-[#F4F7FF]">
+                    Zoom
+                  </span>
                 </div>
               </button>
+
+              {referenceImages.length > 1 && (
+                <div className="no-scrollbar flex gap-2 overflow-x-auto pb-1">
+                  {referenceImages.map((img, idx) => (
+                    <button
+                      key={`${img.id}-${idx}`}
+                      type="button"
+                      onClick={() => setActiveRefIndex(idx)}
+                      className={`relative h-14 w-14 shrink-0 overflow-hidden rounded-xl border transition-all ${
+                        idx === safeRefIndex
+                          ? "border-[#8FB0FF] ring-2 ring-[#5D87FF]/40"
+                          : "border-white/12 opacity-70 hover:opacity-100"
+                      }`}
+                    >
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={img.url}
+                        alt={`Ref ${idx + 1}`}
+                        className="h-full w-full object-cover"
+                      />
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
           )}
         </div>
@@ -599,6 +654,9 @@ export function EditionExperience({ slug }: EditionExperienceProps) {
         )}
       </section>
 
+      {/* Edition Discussion Comments (Active & Archived) */}
+      <EditionComments editionId={edition.id} />
+
       {/* Sticky Bottom Voting Dock */}
       {canVote && (
         <VotingDock
@@ -639,20 +697,76 @@ export function EditionExperience({ slug }: EditionExperienceProps) {
         />
       )}
 
-      {/* Reference Image Zoom Modal */}
-      {showReferenceModal && edition.reference_image_url && (
-        <div
-          onClick={() => setShowReferenceModal(false)}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4 backdrop-blur-md"
-        >
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={edition.reference_image_url}
-            alt="Reference Visual Full"
-            className="max-h-[90vh] max-w-[92vw] rounded-2xl border border-white/10 object-contain"
-          />
-        </div>
-      )}
+      {/* Multi-Reference Image Zoom Modal */}
+      {referenceLightboxIndex !== null &&
+        referenceImages[referenceLightboxIndex] && (
+          <div
+            data-lenis-prevent
+            onClick={() => setReferenceLightboxIndex(null)}
+            className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#070B18]/92 p-4 backdrop-blur-md"
+          >
+            <div
+              onClick={(e) => e.stopPropagation()}
+              className="relative flex max-h-[90vh] max-w-[92vw] flex-col items-center gap-3"
+            >
+              <button
+                type="button"
+                onClick={() => setReferenceLightboxIndex(null)}
+                aria-label="Tutup Reference Viewer"
+                className="absolute -right-2 -top-2 z-10 inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-[#080A12]/90 text-[#F4F7FF] hover:border-[#8FB0FF]/50"
+              >
+                <X className="h-4 w-4" />
+              </button>
+
+              <div className="relative flex items-center justify-center">
+                {referenceImages.length > 1 && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setReferenceLightboxIndex(
+                        (referenceLightboxIndex - 1 + referenceImages.length) %
+                          referenceImages.length
+                      )
+                    }
+                    aria-label="Reference sebelumnya"
+                    className="mr-2 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/15 bg-[#080A12]/90 text-[#F4F7FF] hover:border-[#8FB0FF]/60"
+                  >
+                    <ChevronLeft className="h-5 w-5" />
+                  </button>
+                )}
+
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={referenceImages[referenceLightboxIndex].url}
+                  alt={`Reference Visual ${referenceLightboxIndex + 1}`}
+                  className="max-h-[80vh] max-w-[78vw] rounded-2xl border border-white/12 object-contain"
+                />
+
+                {referenceImages.length > 1 && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setReferenceLightboxIndex(
+                        (referenceLightboxIndex + 1) % referenceImages.length
+                      )
+                    }
+                    aria-label="Reference berikutnya"
+                    className="ml-2 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/15 bg-[#080A12]/90 text-[#F4F7FF] hover:border-[#8FB0FF]/60"
+                  >
+                    <ChevronRight className="h-5 w-5" />
+                  </button>
+                )}
+              </div>
+
+              {referenceImages.length > 1 && (
+                <div className="font-mono text-xs text-[#AEB9D2]">
+                  Reference {referenceLightboxIndex + 1} /{" "}
+                  {referenceImages.length}
+                </div>
+              )}
+            </div>
+          </div>
+        )}
     </div>
   );
 }

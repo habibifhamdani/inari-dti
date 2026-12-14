@@ -135,6 +135,9 @@ export default function ArchivePage() {
                       )}
                     </span>
                     <span>· {edition.visible_submissions_count} karya</span>
+                    {typeof edition.comments_count === "number" && (
+                      <span>· {edition.comments_count} komentar</span>
+                    )}
                   </div>
 
                   {canDownloadAll ? (

@@ -24,6 +24,8 @@ class StoreEditionRequest extends FormRequest
             'poll_deadline' => ['nullable', 'date'],
             'voting_deadline' => ['required', 'date', 'after:submission_deadline'],
             'reference_image' => ['nullable', 'file', 'mimes:png,jpg,jpeg,webp', 'max:10240'],
+            'reference_images' => ['nullable', 'array', 'max:8'],
+            'reference_images.*' => ['file', 'mimes:png,jpg,jpeg,webp', 'max:10240'],
         ];
     }
 }

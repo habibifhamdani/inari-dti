@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\Admin\EditionController as AdminEditionController;
 use App\Http\Controllers\Api\Admin\UserController as AdminUserController;
 use App\Http\Controllers\Api\Admin\WhitelistedEmailController;
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\EditionCommentController;
 use App\Http\Controllers\Api\EditionController;
 use App\Http\Controllers\Api\LeaderboardController;
 use App\Http\Controllers\Api\MediaController;
@@ -48,6 +49,7 @@ Route::middleware(['dti.transitions', 'sanctum.optional'])->group(function () {
     Route::get('/editions', [EditionController::class, 'index']);
     Route::get('/editions/active', [EditionController::class, 'active']);
     Route::get('/editions/{slug}', [EditionController::class, 'show']);
+    Route::get('/editions/{edition}/comments', [EditionCommentController::class, 'index']);
     Route::get('/editions/{edition}/submissions/{submission}/download', [EditionController::class, 'downloadSubmission']);
     Route::get('/editions/{edition}/download-all', [EditionController::class, 'downloadAll']);
 });
@@ -56,6 +58,8 @@ Route::middleware(['auth:sanctum', 'not.banned', 'dti.transitions'])->group(func
     Route::post('/editions/{edition}/submissions', [SubmissionController::class, 'store']);
     Route::post('/editions/{edition}/votes', [VoteController::class, 'syncVotes']);
     Route::post('/editions/{edition}/extension-vote', [VoteController::class, 'voteExtension']);
+    Route::post('/editions/{edition}/comments', [EditionCommentController::class, 'store'])->middleware('throttle:20,1');
+    Route::delete('/editions/{edition}/comments/{comment}', [EditionCommentController::class, 'destroy']);
 });
 
 Route::prefix('admin')
