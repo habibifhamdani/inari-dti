@@ -162,32 +162,55 @@ export function Navbar() {
       </div>
 
       {/* Mobile Nav */}
-      <div className="flex items-center gap-1 overflow-x-auto border-t border-[#1F2430] px-4 py-2 md:hidden">
-        <Link href="/" className={navLinkClass(pathname === "/")}>
+      <div className="no-scrollbar flex items-center gap-1 overflow-x-auto border-t border-[#1F2430] px-3 py-1.5 md:hidden">
+        <Link
+          href="/"
+          className={`rounded-full px-2.5 py-1 text-xs font-medium whitespace-nowrap transition-colors ${
+            pathname === "/"
+              ? "bg-[#5D87FF]/15 text-[#F4F7FF] ring-1 ring-[#8FB0FF]/30"
+              : "text-[#AEB9D2] hover:text-[#F4F7FF]"
+          }`}
+        >
           Active
         </Link>
         <Link
           href="/leaderboard"
-          className={navLinkClass(pathname.startsWith("/leaderboard"))}
+          className={`rounded-full px-2.5 py-1 text-xs font-medium whitespace-nowrap transition-colors ${
+            pathname.startsWith("/leaderboard")
+              ? "bg-[#5D87FF]/15 text-[#F4F7FF] ring-1 ring-[#8FB0FF]/30"
+              : "text-[#AEB9D2] hover:text-[#F4F7FF]"
+          }`}
         >
           Leaderboard
         </Link>
         <Link
           href="/archive"
-          className={navLinkClass(pathname.startsWith("/archive"))}
+          className={`rounded-full px-2.5 py-1 text-xs font-medium whitespace-nowrap transition-colors ${
+            pathname.startsWith("/archive")
+              ? "bg-[#5D87FF]/15 text-[#F4F7FF] ring-1 ring-[#8FB0FF]/30"
+              : "text-[#AEB9D2] hover:text-[#F4F7FF]"
+          }`}
         >
           Archive
         </Link>
         <Link
           href="/tour"
-          className={navLinkClass(pathname.startsWith("/tour"))}
+          className={`rounded-full px-2.5 py-1 text-xs font-medium whitespace-nowrap transition-colors ${
+            pathname.startsWith("/tour")
+              ? "bg-[#5D87FF]/15 text-[#F4F7FF] ring-1 ring-[#8FB0FF]/30"
+              : "text-[#AEB9D2] hover:text-[#F4F7FF]"
+          }`}
         >
           Tour
         </Link>
         {isAdmin && (
           <Link
             href="/admin"
-            className={navLinkClass(pathname.startsWith("/admin"))}
+            className={`rounded-full px-2.5 py-1 text-xs font-medium whitespace-nowrap transition-colors ${
+              pathname.startsWith("/admin")
+                ? "bg-[#5D87FF]/15 text-[#F4F7FF] ring-1 ring-[#8FB0FF]/30"
+                : "text-[#AEB9D2] hover:text-[#F4F7FF]"
+            }`}
           >
             Admin
           </Link>
@@ -195,7 +218,7 @@ export function Navbar() {
         {user && !user.is_verified && (
           <Link
             href="/verify-email"
-            className="ml-auto inline-flex shrink-0 items-center gap-1 rounded-full border border-[#F2761B]/40 bg-[#F2761B]/12 px-2.5 py-1 text-xs text-[#FFB27A]"
+            className="ml-auto inline-flex shrink-0 items-center gap-1 rounded-full border border-[#F2761B]/40 bg-[#F2761B]/12 px-2 py-1 text-[11px] text-[#FFB27A]"
           >
             <AlertTriangle className="h-3 w-3" />
             Verify

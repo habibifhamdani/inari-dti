@@ -1,6 +1,5 @@
 "use client";
 
-import Lenis from "lenis";
 import Link from "next/link";
 import type { CSSProperties } from "react";
 import { useEffect, useRef, useState } from "react";
@@ -16,6 +15,7 @@ import {
   Trophy,
   Vote,
 } from "lucide-react";
+import { useSmoothScroll } from "@/components/SmoothScrollProvider";
 
 interface CassiopeiaStar {
   id: number;
@@ -153,27 +153,16 @@ function renderStarIcon(icon: CassiopeiaStar["icon"], warm?: boolean) {
 }
 
 export default function TourPage() {
+  const { scrollTo } = useSmoothScroll();
   const trackRef = useRef<HTMLDivElement | null>(null);
-  const lenisRef = useRef<Lenis | null>(null);
   const [progress, setProgress] = useState(0);
   const [dockSelectedIdx, setDockSelectedIdx] = useState(4);
 
   useEffect(() => {
-    const lenis = new Lenis({
-      duration: 1.25,
-      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-      smoothWheel: true,
-      wheelMultiplier: 0.88,
-      touchMultiplier: 1.15,
-    });
-    lenisRef.current = lenis;
-
     let rafId = 0;
     let lastProgress = -1;
 
-    const tick = (time: number) => {
-      lenis.raf(time);
-
+    const updateProgress = () => {
       const track = trackRef.current;
       if (track) {
         const rect = track.getBoundingClientRect();
@@ -184,16 +173,13 @@ export default function TourPage() {
           setProgress(nextProgress);
         }
       }
-
-      rafId = requestAnimationFrame(tick);
+      rafId = requestAnimationFrame(updateProgress);
     };
 
-    rafId = requestAnimationFrame(tick);
+    rafId = requestAnimationFrame(updateProgress);
 
     return () => {
       cancelAnimationFrame(rafId);
-      lenis.destroy();
-      lenisRef.current = null;
     };
   }, []);
 
@@ -203,22 +189,13 @@ export default function TourPage() {
     const trackTop = window.scrollY + track.getBoundingClientRect().top;
     const scrollable = Math.max(1, track.offsetHeight - window.innerHeight);
     const targetY = trackTop + scrollable * fraction;
-
-    if (lenisRef.current) {
-      lenisRef.current.scrollTo(targetY, { duration: 1.35 });
-    } else {
-      window.scrollTo({ top: targetY, behavior: "smooth" });
-    }
+    scrollTo(targetY, { duration: 1.35 });
   };
 
   const scrollToCapabilities = () => {
     const target = document.getElementById("capabilities");
     if (!target) return;
-    if (lenisRef.current) {
-      lenisRef.current.scrollTo(target, { offset: -68, duration: 1.2 });
-    } else {
-      target.scrollIntoView({ behavior: "smooth" });
-    }
+    scrollTo(target, { offset: -68, duration: 1.2 });
   };
 
   // --- Pure continuous scroll phases (ZERO discrete state flips!) ---
@@ -338,7 +315,7 @@ export default function TourPage() {
           UNIFIED STICKY COSMIC STORYTELLING TRACK (Hero -> Cassiopeia -> Dock)
           ===================================================================== */}
       <div ref={trackRef} className="relative h-[560vh] w-full bg-[#070B18]">
-        <div className="sticky top-[68px] h-[calc(100vh-68px)] w-full overflow-hidden">
+        <div className="sticky top-[106px] h-[calc(100vh-106px)] w-full overflow-hidden md:top-[68px] md:h-[calc(100vh-68px)]">
           {/* Multi-layer continuous parallax starfields */}
           <div
             aria-hidden="true"
@@ -739,29 +716,30 @@ export default function TourPage() {
               );
             })}
 
-            {/* STAGE 6: DOCKED EXPLORER PANEL (Slides in smoothly on the right on lg+, bottom on mobile) */}
+            {/* STAGE 6: DOCKED EXPLORER PANEL (Non-overlapping bottom half on mobile, right half on lg+) */}
             {dockT > 0.01 && (
               <div
-                className="tour-explorer-panel absolute inset-x-4 bottom-6 z-20 lg:inset-y-0 lg:left-auto lg:right-8 lg:flex lg:flex-col lg:justify-center"
+                data-lenis-prevent
+                className="no-scrollbar absolute inset-x-4 bottom-3 top-[38%] z-20 overflow-y-auto pt-2 lg:inset-y-0 lg:left-auto lg:right-8 lg:top-0 lg:flex lg:w-[44%] lg:flex-col lg:justify-center lg:overflow-visible lg:pt-0"
                 style={{
                   opacity: dockT,
-                  transform: `translate3d(${(1 - dockT) * 44}px, 0, 0)`,
+                  transform: `translate3d(${(1 - dockT) * 32}px, 0, 0)`,
                   pointerEvents: dockT < 0.35 ? "none" : "auto",
                 }}
               >
-                <div className="mb-3 flex items-center justify-between text-xs font-bold uppercase tracking-wider text-[#8FB0FF]">
+                <div className="mb-2.5 flex items-center justify-between gap-2 text-[11px] font-bold uppercase tracking-wider text-[#8FB0FF] sm:mb-3 sm:text-xs">
                   <span>5 Bintang Cassiopeia</span>
                   <button
                     type="button"
                     onClick={scrollToCapabilities}
-                    className="inline-flex items-center gap-1 font-medium normal-case text-[#AEB9D2] hover:text-[#F4F7FF]"
+                    className="inline-flex shrink-0 items-center gap-1 font-medium normal-case text-[#AEB9D2] hover:text-[#F4F7FF]"
                   >
                     Detail aturan
                     <ChevronDown className="h-3.5 w-3.5 text-[#8FB0FF]" />
                   </button>
                 </div>
 
-                <ul className="space-y-2">
+                <ul className="space-y-1.5 sm:space-y-2">
                   {CASSIOPEIA_STARS.map((star, idx) => {
                     const active = dockSelectedIdx === idx;
                     return (
@@ -770,19 +748,19 @@ export default function TourPage() {
                           type="button"
                           onClick={() => setDockSelectedIdx(idx)}
                           data-active={active}
-                          className={`fansky-rail w-full px-4 py-3 text-left transition-colors ${
+                          className={`fansky-rail w-full px-3.5 py-2 text-left transition-colors sm:px-4 sm:py-3 ${
                             star.isNorthStar ? "fansky-rail-warm" : ""
                           } ${
                             active
-                              ? "bg-[#0D1326]/75"
-                              : "bg-transparent hover:bg-white/[0.025]"
+                              ? "bg-[#0D1326]/85"
+                              : "bg-[#070B18]/45 hover:bg-white/[0.03] lg:bg-transparent"
                           }`}
                         >
                           <div className="flex items-center justify-between gap-2">
-                            <span className="inline-flex items-center gap-2.5">
+                            <span className="inline-flex min-w-0 items-center gap-2">
                               {renderStarIcon(star.icon, star.isNorthStar)}
                               <span
-                                className={`text-sm font-bold ${
+                                className={`truncate text-xs font-bold sm:text-sm ${
                                   star.isNorthStar && active
                                     ? "text-[#FFB27A]"
                                     : active
@@ -793,12 +771,12 @@ export default function TourPage() {
                                 {star.title}
                               </span>
                             </span>
-                            <span className="font-mono text-[10px] text-[#AEB9D2]/60">
+                            <span className="shrink-0 font-mono text-[10px] text-[#AEB9D2]/60">
                               {star.starName}
                             </span>
                           </div>
                           {active && (
-                            <p className="mt-1.5 pl-6 text-xs leading-relaxed text-[#AEB9D2]">
+                            <p className="mt-1 pl-6 text-[11px] leading-relaxed text-[#AEB9D2] sm:mt-1.5 sm:text-xs">
                               {star.description}
                             </p>
                           )}
@@ -808,17 +786,17 @@ export default function TourPage() {
                   })}
                 </ul>
 
-                <div className="mt-5 flex flex-wrap items-center gap-3 pl-4">
+                <div className="mt-3.5 flex flex-wrap items-center gap-2.5 pb-1 pl-3 sm:mt-5 sm:gap-3 sm:pl-4">
                   <Link
                     href="/leaderboard"
-                    className="inline-flex items-center gap-1.5 rounded-[17.5px] bg-[#F2761B] px-5 py-2 text-xs font-semibold text-[#070B18] transition-colors hover:bg-[#ff852d]"
+                    className="inline-flex items-center gap-1.5 rounded-[17.5px] bg-[#F2761B] px-4 py-2 text-xs font-semibold text-[#070B18] transition-colors hover:bg-[#ff852d] sm:px-5"
                   >
                     <Flame className="h-3.5 w-3.5" />
                     Buka Season Leaderboard
                   </Link>
                   <Link
                     href="/"
-                    className="inline-flex items-center gap-1.5 rounded-[17.5px] border border-white/25 px-5 py-2 text-xs font-semibold text-[#F4F7FF] hover:border-[#8FB0FF]/60"
+                    className="inline-flex items-center gap-1.5 rounded-[17.5px] border border-white/25 px-4 py-2 text-xs font-semibold text-[#F4F7FF] hover:border-[#8FB0FF]/60 sm:px-5"
                   >
                     Active Edition
                   </Link>

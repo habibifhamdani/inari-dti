@@ -10,6 +10,7 @@ import "@fontsource/jetbrains-mono/600.css";
 import "@fontsource/jetbrains-mono/700.css";
 import { Footer } from "@/components/Footer";
 import { Navbar } from "@/components/Navbar";
+import { SmoothScrollProvider } from "@/components/SmoothScrollProvider";
 import { AuthProvider } from "@/context/AuthContext";
 import "./globals.css";
 
@@ -28,9 +29,11 @@ export default function RootLayout({
     <html lang="id" className="h-full antialiased">
       <body className="flex min-h-full flex-col bg-[#070B18] text-[#F4F7FF]">
         <AuthProvider>
-          <Navbar />
-          <main className="flex-1">{children}</main>
-          <Footer />
+          <SmoothScrollProvider>
+            <Navbar />
+            <main className="flex-1">{children}</main>
+            <Footer />
+          </SmoothScrollProvider>
         </AuthProvider>
       </body>
     </html>

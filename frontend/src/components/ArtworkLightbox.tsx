@@ -132,7 +132,8 @@ function LightboxSession({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex flex-col bg-[#0E1015]/95 backdrop-blur-xl"
+      data-lenis-prevent
+      className="fixed inset-0 z-50 flex flex-col bg-[#070B18]/95 backdrop-blur-xl"
       role="dialog"
       aria-modal="true"
       aria-label="Lossless Artwork Viewer"

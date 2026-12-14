@@ -139,13 +139,18 @@ body {
 }
 
 .tour-sky-layer {
-  transform: translate3d(0, calc(var(--dock-t, 0) * -10%), 0)
-    scale(calc(1 - var(--dock-t, 0) * 0.14));
-  transform-origin: center center;
+  transform: translate3d(0, calc(var(--dock-t, 0) * -2%), 0)
+    scale(calc(1 - var(--dock-t, 0) * 0.45));
+  transform-origin: 50% 9%;
 }
 
-.tour-explorer-panel {
-  width: 100%;
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }
 
 @media (min-width: 1024px) {
@@ -156,10 +161,7 @@ body {
         0
       )
       scale(calc(1 - var(--dock-t, 0) * 0.24));
-  }
-
-  .tour-explorer-panel {
-    width: 44%;
+    transform-origin: 50% 50%;
   }
 }
 
