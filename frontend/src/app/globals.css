@@ -1,6 +1,8 @@
 @import "tailwindcss";
 
 :root {
+  --font-jakarta: "Plus Jakarta Sans";
+  --font-jetbrains: "JetBrains Mono";
   --bg-canvas: #070B18;
   --bg-header: #080A12;
   --bg-surface: #0D1326;
