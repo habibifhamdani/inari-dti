@@ -125,11 +125,11 @@ body {
 
 @keyframes star-pulse {
   0%, 100% {
-    transform: translate(-50%, -50%) scale(1);
-    opacity: 0.95;
+    transform: scale(1);
+    opacity: 0.9;
   }
   50% {
-    transform: translate(-50%, -50%) scale(1.22);
+    transform: scale(1.18);
     opacity: 1;
   }
 }
@@ -138,9 +138,10 @@ body {
   animation: star-pulse 2.6s ease-in-out infinite;
 }
 
-.tour-constellation-stage {
-  width: 100%;
-  margin-inline: auto;
+.tour-sky-layer {
+  transform: translate3d(0, calc(var(--dock-t, 0) * -10%), 0)
+    scale(calc(1 - var(--dock-t, 0) * 0.14));
+  transform-origin: center center;
 }
 
 .tour-explorer-panel {
@@ -148,14 +149,17 @@ body {
 }
 
 @media (min-width: 1024px) {
-  .tour-constellation-stage {
-    width: calc(100% - var(--dock-t, 0) * 46%);
-    margin-inline: 0;
+  .tour-sky-layer {
+    transform: translate3d(
+        calc(var(--dock-t, 0) * -23%),
+        calc(var(--dock-t, 0) * 6%),
+        0
+      )
+      scale(calc(1 - var(--dock-t, 0) * 0.24));
   }
 
   .tour-explorer-panel {
-    width: calc(var(--dock-t, 0) * 46%);
-    overflow: hidden;
+    width: 44%;
   }
 }
 

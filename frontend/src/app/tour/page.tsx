@@ -24,9 +24,12 @@ interface CassiopeiaStar {
   title: string;
   subtitle: string;
   description: string;
-  /** Coordinates in viewBox 0..100 x 0..64 matching Cassiopeia's W geometry */
+  /** Unified percentage coordinates inside the sticky stage (0..100 x 0..100) */
   x: number;
   y: number;
+  /** Callout beacon origin in the exact same coordinate space (0..100 x 0..100) */
+  beaconX: number;
+  beaconY: number;
   align: "left" | "right";
   isNorthStar?: boolean;
   icon: "sparkles" | "lock" | "vote" | "trophy" | "flame";
@@ -41,8 +44,10 @@ const CASSIOPEIA_STARS: CassiopeiaStar[] = [
     subtitle: "Bintang I · Pembukaan Edisi",
     description:
       "Setiap edisi Draw to Impress dimulai dari satu prompt tematik dan visual referensi dari pengurus GA Inari, lengkap dengan countdown otomatis.",
-    x: 15,
-    y: 11,
+    x: 18,
+    y: 20,
+    beaconX: 14,
+    beaconY: 75,
     align: "left",
     icon: "sparkles",
   },
@@ -54,8 +59,10 @@ const CASSIOPEIA_STARS: CassiopeiaStar[] = [
     subtitle: "Bintang II · Periode Pengumpulan",
     description:
       "Unggah karya PNG, JPG, atau WEBP resolusi asli tanpa kompresi. Selama fase submit, galeri terkunci dan mendukung mode Anonim biar voting bebas bias.",
-    x: 31,
-    y: 35,
+    x: 33,
+    y: 40,
+    beaconX: 86,
+    beaconY: 75,
     align: "right",
     icon: "lock",
   },
@@ -68,7 +75,9 @@ const CASSIOPEIA_STARS: CassiopeiaStar[] = [
     description:
       "Jika karya masih di bawah 5 saat tenggat habis, poling perpanjangan +3 hari terbuka 24 jam. Saat voting aktif, alokasikan 1–5 tier (Netherite 5pt sampai Copper 1pt).",
     x: 49,
-    y: 33,
+    y: 37,
+    beaconX: 14,
+    beaconY: 75,
     align: "left",
     icon: "vote",
   },
@@ -82,6 +91,8 @@ const CASSIOPEIA_STARS: CassiopeiaStar[] = [
       "Begitu voting ditutup, seluruh karya anonim terungkap. Top 3 Winners & Honorable Mentions (Rank 4–6) dipajang bersama tombol unduh ZIP resolusi penuh.",
     x: 62,
     y: 55,
+    beaconX: 86,
+    beaconY: 75,
     align: "right",
     icon: "trophy",
   },
@@ -93,13 +104,19 @@ const CASSIOPEIA_STARS: CassiopeiaStar[] = [
     subtitle: "Bintang V · Klasemen Musim",
     description:
       "Placement points yang adil lintas edisi: Juara 1 (+10), Juara 2 (+7), Juara 3 (+5), Rank 4–6 (+3), dan tiap partisipan valid (+1) diakumulasi ke Leaderboard.",
-    x: 84,
-    y: 34,
+    x: 82,
+    y: 35,
+    beaconX: 14,
+    beaconY: 75,
     align: "left",
     isNorthStar: true,
     icon: "flame",
   },
 ];
+
+const STORY_START = 0.13;
+const STORY_END = 0.8;
+const SLICE_LEN = (STORY_END - STORY_START) / CASSIOPEIA_STARS.length;
 
 function clamp(v: number, min = 0, max = 1): number {
   return Math.min(max, Math.max(min, v));
@@ -107,6 +124,16 @@ function clamp(v: number, min = 0, max = 1): number {
 
 function easeOutCubic(t: number): number {
   return 1 - Math.pow(1 - clamp(t), 3);
+}
+
+function easeInOutCubic(t: number): number {
+  const x = clamp(t);
+  return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+}
+
+function quadBezier(p0: number, p1: number, p2: number, t: number): number {
+  const inv = 1 - t;
+  return inv * inv * p0 + 2 * inv * t * p1 + t * t * p2;
 }
 
 function renderStarIcon(icon: CassiopeiaStar["icon"], warm?: boolean) {
@@ -136,8 +163,8 @@ export default function TourPage() {
       duration: 1.25,
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       smoothWheel: true,
-      wheelMultiplier: 0.9,
-      touchMultiplier: 1.2,
+      wheelMultiplier: 0.88,
+      touchMultiplier: 1.15,
     });
     lenisRef.current = lenis;
 
@@ -152,7 +179,7 @@ export default function TourPage() {
         const rect = track.getBoundingClientRect();
         const scrollable = Math.max(1, track.offsetHeight - window.innerHeight);
         const nextProgress = clamp(-rect.top / scrollable);
-        if (Math.abs(nextProgress - lastProgress) > 0.0004) {
+        if (Math.abs(nextProgress - lastProgress) > 0.00025) {
           lastProgress = nextProgress;
           setProgress(nextProgress);
         }
@@ -178,7 +205,7 @@ export default function TourPage() {
     const targetY = trackTop + scrollable * fraction;
 
     if (lenisRef.current) {
-      lenisRef.current.scrollTo(targetY, { duration: 1.4 });
+      lenisRef.current.scrollTo(targetY, { duration: 1.35 });
     } else {
       window.scrollTo({ top: targetY, behavior: "smooth" });
     }
@@ -194,59 +221,115 @@ export default function TourPage() {
     }
   };
 
-  // --- Scroll-scrubbed phase math (0.0 -> 1.0) ---
-  // Stage 0: Hero (0.00 -> 0.14)
-  const heroOpacity = clamp(1 - progress / 0.12);
-  const heroLift = -progress * 260;
+  // --- Pure continuous scroll phases (ZERO discrete state flips!) ---
+  const heroT = clamp(progress / 0.12);
+  const heroOpacity = 1 - easeOutCubic(heroT);
+  const heroLift = -heroT * 110;
 
-  // Constellation visibility (fades in 0.10 -> 0.18, stays visible through 1.0)
-  const constellationOpacity = easeOutCubic(clamp((progress - 0.09) / 0.09));
+  const constellationOpacity = easeOutCubic(clamp((progress - 0.08) / 0.09));
 
-  // Stages 1..5 storytelling progress across 0.15 -> 0.78
-  const storySpanStart = 0.15;
-  const storySpanEnd = 0.78;
-  const storyRaw = clamp((progress - storySpanStart) / (storySpanEnd - storySpanStart));
-  const storyExactIdx = storyRaw * (CASSIOPEIA_STARS.length - 0.001);
-  const scrollActiveIdx = Math.min(
-    CASSIOPEIA_STARS.length - 1,
-    Math.floor(storyExactIdx)
-  );
-
-  // Stage 6: Dock constellation left + slide explorer list right (0.79 -> 0.90)
-  const dockT = easeOutCubic(clamp((progress - 0.79) / 0.11));
+  // Dock transition: 0.81 -> 0.93
+  const dockT = easeInOutCubic(clamp((progress - 0.81) / 0.12));
   const isDocked = dockT > 0.55;
 
-  // Story callout visibility (fades in after hero, fades out as constellation docks)
-  const calloutEnvelope =
-    easeOutCubic(clamp((progress - 0.13) / 0.06)) * (1 - dockT);
+  // Gradual continuous warm nebula crossfade as we approach & ignite Star 5 (Segin)
+  const scrollWarmMix = easeOutCubic(clamp((progress - 0.62) / 0.22));
+  const dockWarmBoost = isDocked && dockSelectedIdx === 4 ? 1 : 0.35;
+  const warmNebulaOpacity =
+    scrollWarmMix * (1 - dockT) + dockWarmBoost * dockT;
+  const coolNebulaOpacity = 1 - warmNebulaOpacity * 0.38;
 
-  const displayedIdx = isDocked ? dockSelectedIdx : scrollActiveIdx;
-  const activeStar = CASSIOPEIA_STARS[scrollActiveIdx] ?? CASSIOPEIA_STARS[0];
+  // Per-star continuous metrics
+  const starMetrics = CASSIOPEIA_STARS.map((star, i) => {
+    const sliceStart = STORY_START + i * SLICE_LEN;
+    const u = (progress - sliceStart) / SLICE_LEN;
 
-  // Segment draw progress for each of the 4 Cassiopeia edges
-  const getSegmentDraw = (segIndex: number): number => {
-    if (dockT > 0.05) return 1;
-    // Star 0 is visible at storyRaw=0; segment 0 draws as we scroll 0.10 -> 0.24, etc.
-    const segStart = (segIndex + 0.35) / CASSIOPEIA_STARS.length;
-    const segEnd = (segIndex + 1.05) / CASSIOPEIA_STARS.length;
-    return easeOutCubic(clamp((storyRaw - segStart) / (segEnd - segStart)));
+    // Continuous callout move-in (0..0.24), drift (0.24..0.68), move-out (0.68..0.92)
+    const enterT = easeOutCubic(clamp(u / 0.24));
+    const driftT = clamp((u - 0.24) / 0.44);
+    const exitT = easeInOutCubic(clamp((u - 0.68) / 0.24));
+
+    const calloutOpacity =
+      u < 0 || u > 1
+        ? 0
+        : enterT * (1 - exitT) * (1 - dockT);
+    const calloutY =
+      (1 - enterT) * 34 - driftT * 14 - exitT * 30;
+
+    // Flying star animation: detaches from callout beacon at u=0.62 and lands on constellation star at u=0.98
+    const flightT = easeInOutCubic(clamp((u - 0.62) / 0.36));
+    const isFlying = u >= 0.62 && u <= 1.0 && dockT < 0.2;
+
+    const midX = (star.beaconX + star.x) / 2;
+    const midY = Math.min(star.beaconY, star.y) - 8;
+    const flyX = quadBezier(star.beaconX, midX, star.x, flightT);
+    const flyY = quadBezier(star.beaconY, midY, star.y, flightT);
+
+    // Trail point slightly behind the flying orb
+    const trailT = easeInOutCubic(clamp((u - 0.62) / 0.36 - 0.08));
+    const trailX = quadBezier(star.beaconX, midX, star.x, trailT);
+    const trailY = quadBezier(star.beaconY, midY, star.y, trailT);
+
+    // Arrival ignition: star smoothly blooms from dim -> blazing right as flying orb arrives (u 0.90 -> 1.04)
+    const arrivalIgnite = easeOutCubic(clamp((u - 0.9) / 0.14));
+    // Soft anticipatory halo while this star's story card is active on screen
+    const storyFocus =
+      u >= 0 && u <= 1 ? enterT * (1 - exitT) * (1 - dockT) : 0;
+    // Arrival shockwave flare right when orb hits the constellation node
+    const arrivalFlare =
+      u >= 0.92 && u <= 1.16
+        ? Math.sin(clamp((u - 0.92) / 0.24) * Math.PI)
+        : 0;
+
+    const dockFocus =
+      dockT * (dockSelectedIdx === i ? 1 : 0);
+
+    // Continuous lit level (0 = unvisited dim star, 1 = permanently ignited)
+    const litLevel = clamp(Math.max(arrivalIgnite, dockT));
+    // Continuous active highlight level (0..1)
+    const highlightLevel = clamp(
+      Math.max(storyFocus * 0.75, arrivalFlare, dockFocus)
+    );
+
+    return {
+      u,
+      calloutOpacity,
+      calloutY,
+      flightT,
+      isFlying,
+      flyX,
+      flyY,
+      trailX,
+      trailY,
+      litLevel,
+      highlightLevel,
+      arrivalFlare,
+    };
+  });
+
+  // Edge i connects star i -> star i+1; draws smoothly once star i+1 ignites (or while docked)
+  const getEdgeDraw = (edgeIdx: number): number => {
+    if (dockT > 0.02) return clamp(Math.max(dockT, starMetrics[edgeIdx + 1]?.litLevel ?? 0));
+    const nextSliceStart = STORY_START + (edgeIdx + 1) * SLICE_LEN;
+    const nextU = (progress - nextSliceStart) / SLICE_LEN;
+    // Draw beam smoothly right as Star (edgeIdx+1) arrives & ignites
+    return easeOutCubic(clamp((nextU - 0.92) / 0.16));
   };
 
-  const getStarLit = (starIdx: number): boolean => {
-    if (dockT > 0.05) return true;
-    if (starIdx === 0) return progress >= 0.12;
-    return getSegmentDraw(starIdx - 1) >= 0.88;
-  };
+  // Current readable stage index for top-right counter only
+  const storyRaw = clamp((progress - STORY_START) / (STORY_END - STORY_START));
+  const counterIdx = Math.min(
+    CASSIOPEIA_STARS.length - 1,
+    Math.floor(storyRaw * (CASSIOPEIA_STARS.length - 0.001))
+  );
 
   const handleStarClick = (idx: number) => {
     if (isDocked) {
       setDockSelectedIdx(idx);
       return;
     }
-    const targetStoryFraction =
-      storySpanStart +
-      ((idx + 0.45) / CASSIOPEIA_STARS.length) * (storySpanEnd - storySpanStart);
-    scrollToTrackFraction(targetStoryFraction);
+    const targetFraction = STORY_START + (idx + 0.42) * SLICE_LEN;
+    scrollToTrackFraction(targetFraction);
   };
 
   return (
@@ -254,41 +337,55 @@ export default function TourPage() {
       {/* =====================================================================
           UNIFIED STICKY COSMIC STORYTELLING TRACK (Hero -> Cassiopeia -> Dock)
           ===================================================================== */}
-      <div
-        ref={trackRef}
-        className="relative h-[470vh] w-full bg-[#070B18]"
-      >
-        <div className="sticky top-[68px] flex h-[calc(100vh-68px)] w-full flex-col justify-center overflow-hidden">
-          {/* Parallax Starfield & Dual Nebula Layers */}
+      <div ref={trackRef} className="relative h-[560vh] w-full bg-[#070B18]">
+        <div className="sticky top-[68px] h-[calc(100vh-68px)] w-full overflow-hidden">
+          {/* Multi-layer continuous parallax starfields */}
           <div
             aria-hidden="true"
-            className="cosmos-starfield pointer-events-none absolute -inset-y-16 inset-x-0"
+            className="cosmos-starfield pointer-events-none absolute -inset-y-28 -inset-x-10"
             style={{
-              transform: `translate3d(0, ${-progress * 44}px, 0)`,
+              transform: `translate3d(${-progress * 18}px, ${-progress * 96}px, 0)`,
             }}
           />
           <div
             aria-hidden="true"
-            className="cosmos-twinkle pointer-events-none absolute inset-0"
-          />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 transition-opacity duration-500"
+            className="cosmos-twinkle pointer-events-none absolute -inset-y-28 -inset-x-10"
             style={{
-              background:
-                displayedIdx === 4
-                  ? "radial-gradient(ellipse 52% 45% at 72% 42%, rgba(242,118,27,0.14), transparent 68%), radial-gradient(ellipse 55% 45% at 24% 38%, rgba(93,135,255,0.14), transparent 70%)"
-                  : "radial-gradient(ellipse 58% 48% at 50% 34%, rgba(93,135,255,0.16), transparent 68%), radial-gradient(ellipse 42% 38% at 84% 48%, rgba(242,118,27,0.08), transparent 70%)",
+              transform: `translate3d(${progress * 14}px, ${-progress * 155}px, 0)`,
             }}
           />
 
-          {/* STAGE 0: HERO (Centered, smoothly fades & lifts out on scroll) */}
+          {/* Continuous Cool Nebula Layer (no abrupt background string swap!) */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0"
+            style={{
+              opacity: coolNebulaOpacity,
+              transform: `translate3d(${-progress * 26}px, ${-progress * 30}px, 0)`,
+              background:
+                "radial-gradient(ellipse 60% 50% at 48% 34%, rgba(93,135,255,0.18), transparent 68%), radial-gradient(ellipse 46% 42% at 18% 68%, rgba(73,190,255,0.09), transparent 70%)",
+            }}
+          />
+
+          {/* Continuous Warm Nebula Layer (smoothly crossfades in via opacity) */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0"
+            style={{
+              opacity: warmNebulaOpacity,
+              transform: `translate3d(${progress * 20}px, ${-progress * 22}px, 0)`,
+              background:
+                "radial-gradient(ellipse 52% 48% at 74% 38%, rgba(242,118,27,0.17), transparent 66%), radial-gradient(ellipse 46% 42% at 24% 44%, rgba(93,135,255,0.12), transparent 72%)",
+            }}
+          />
+
+          {/* STAGE 0: HERO (Centered, smoothly lifts & fades out on scroll) */}
           <div
             className="absolute inset-0 z-20 flex flex-col items-center justify-center px-4 text-center sm:px-6"
             style={{
               opacity: heroOpacity,
-              transform: `translate3d(0, ${heroLift}px, 0)`,
-              pointerEvents: heroOpacity < 0.08 ? "none" : "auto",
+              transform: `translate3d(0, ${heroLift}px, 0) scale(${1 - heroT * 0.03})`,
+              pointerEvents: heroOpacity < 0.06 ? "none" : "auto",
             }}
           >
             <div className="mx-auto max-w-3xl space-y-6">
@@ -316,7 +413,7 @@ export default function TourPage() {
               <div className="flex flex-wrap items-center justify-center gap-3.5 pt-2">
                 <button
                   type="button"
-                  onClick={() => scrollToTrackFraction(0.2)}
+                  onClick={() => scrollToTrackFraction(STORY_START + 0.35 * SLICE_LEN)}
                   className="rounded-[17.5px] bg-[#F4F7FF] px-7 py-3 text-sm font-semibold text-[#070B18] transition-colors hover:bg-white"
                 >
                   Take the tour
@@ -332,7 +429,7 @@ export default function TourPage() {
 
             <button
               type="button"
-              onClick={() => scrollToTrackFraction(0.2)}
+              onClick={() => scrollToTrackFraction(STORY_START + 0.35 * SLICE_LEN)}
               className="mt-14 inline-flex flex-col items-center gap-1.5 text-xs font-medium text-[#AEB9D2] transition-colors hover:text-[#F4F7FF]"
             >
               <span>Scroll untuk menjelajahi Cassiopeia</span>
@@ -340,16 +437,18 @@ export default function TourPage() {
             </button>
           </div>
 
-          {/* STAGES 1–6: CASSIOPEIA CONSTELLATION + FLOATING CALLOUT / DOCKED EXPLORER */}
+          {/* =================================================================
+              STAGES 1–6: UNIFIED COORDINATE SPACE FOR CASSIOPEIA + FLIGHT + DOCK
+              ================================================================= */}
           <div
-            className="relative z-10 mx-auto flex h-full w-full max-w-7xl flex-col justify-center px-4 sm:px-8"
+            className="relative z-10 mx-auto h-full w-full max-w-6xl px-4 sm:px-8"
             style={{
               opacity: constellationOpacity,
-              pointerEvents: constellationOpacity < 0.1 ? "none" : "auto",
+              pointerEvents: constellationOpacity < 0.08 ? "none" : "auto",
             }}
           >
-            {/* Subtle top stage progress indicator */}
-            <div className="pointer-events-none absolute inset-x-4 top-5 flex items-center justify-between text-[11px] font-medium text-[#AEB9D2]/75 sm:inset-x-8">
+            {/* Top-bar subtle progress label */}
+            <div className="pointer-events-none absolute inset-x-4 top-5 z-30 flex items-center justify-between text-[11px] font-medium text-[#AEB9D2]/80 sm:inset-x-8">
               <span className="inline-flex items-center gap-2">
                 <span className="h-1.5 w-1.5 rounded-full bg-[#8FB0FF]" />
                 Cassiopeia · Konstelasi Seni &amp; Alur DTI
@@ -357,215 +456,264 @@ export default function TourPage() {
               <span className="font-mono">
                 {isDocked
                   ? "Klik bintang untuk eksplor"
-                  : `${scrollActiveIdx + 1} / ${CASSIOPEIA_STARS.length}`}
+                  : `${counterIdx + 1} / ${CASSIOPEIA_STARS.length}`}
               </span>
             </div>
 
-            {/* Interactive Canvas Layer */}
-            <div className="relative flex flex-1 flex-col justify-center lg:flex-row lg:items-center">
-              {/* CASSIOPEIA SKY GROUP:
-                  Centered & upper during scroll stages (dockT=0),
-                  smoothly docks to left half on lg+ when dockT -> 1 */}
-              <div
-                className="tour-constellation-stage relative transition-none"
-                style={
-                  {
-                    "--dock-t": dockT,
-                    transform: `translate3d(0, ${-34 * (1 - dockT)}px, 0) scale(${
-                      1 - dockT * 0.08
-                    })`,
-                  } as CSSProperties
-                }
+            {/* CASSIOPEIA CONSTELLATION + FLYING STAR LAYER (Same 0..100 coordinate space!) */}
+            <div
+              className="tour-sky-layer absolute inset-0"
+              style={{ "--dock-t": dockT } as CSSProperties}
+            >
+              {/* SVG Layer: Dashed Guides, Solid Lit Lines, and Comet Flight Trails */}
+              <svg
+                viewBox="0 0 100 100"
+                preserveAspectRatio="none"
+                className="pointer-events-none absolute inset-0 h-full w-full overflow-visible"
+                aria-hidden="true"
               >
-                <div className="relative mx-auto aspect-[100/64] w-full max-w-[740px]">
-                  {/* Cassiopeia SVG Lines */}
-                  <svg
-                    viewBox="0 0 100 64"
-                    className="h-full w-full overflow-visible"
-                    aria-hidden="true"
+                {/* Faint dashed guide constellation */}
+                {CASSIOPEIA_STARS.slice(0, -1).map((star, idx) => {
+                  const next = CASSIOPEIA_STARS[idx + 1];
+                  return (
+                    <line
+                      key={`dash-${star.id}`}
+                      x1={star.x}
+                      y1={star.y}
+                      x2={next.x}
+                      y2={next.y}
+                      stroke="#9EB4FF"
+                      strokeOpacity="0.24"
+                      strokeWidth="0.24"
+                      vectorEffect="non-scaling-stroke"
+                      strokeDasharray="4 6"
+                    />
+                  );
+                })}
+
+                {/* Luminous continuously drawn solid lines */}
+                {CASSIOPEIA_STARS.slice(0, -1).map((star, idx) => {
+                  const next = CASSIOPEIA_STARS[idx + 1];
+                  const draw = getEdgeDraw(idx);
+                  if (draw <= 0.005) return null;
+
+                  return (
+                    <line
+                      key={`lit-${star.id}`}
+                      x1={star.x}
+                      y1={star.y}
+                      x2={next.x}
+                      y2={next.y}
+                      pathLength={1}
+                      strokeDasharray={1}
+                      strokeDashoffset={1 - draw}
+                      stroke={next.isNorthStar ? "#FFD2AD" : "#DCE7FF"}
+                      strokeWidth="1.5"
+                      vectorEffect="non-scaling-stroke"
+                      strokeLinecap="round"
+                    />
+                  );
+                })}
+
+                {/* Comet tail during beacon-to-constellation star flight */}
+                {CASSIOPEIA_STARS.map((star, idx) => {
+                  const m = starMetrics[idx];
+                  if (!m.isFlying || m.flightT < 0.03) return null;
+
+                  return (
+                    <line
+                      key={`trail-${star.id}`}
+                      x1={m.trailX}
+                      y1={m.trailY}
+                      x2={m.flyX}
+                      y2={m.flyY}
+                      stroke={star.isNorthStar ? "#FFB27A" : "#A9C4FF"}
+                      strokeOpacity={0.75 * (1 - m.flightT * 0.35)}
+                      strokeWidth="2"
+                      vectorEffect="non-scaling-stroke"
+                      strokeLinecap="round"
+                    />
+                  );
+                })}
+              </svg>
+
+              {/* 5 Cassiopeia Star Nodes — Static centered wrappers, ZERO position-class swaps! */}
+              {CASSIOPEIA_STARS.map((star, idx) => {
+                const m = starMetrics[idx];
+                const warm = Boolean(star.isNorthStar);
+                const bloomScale = 0.45 + m.litLevel * 0.48 + m.highlightLevel * 0.38;
+                const bloomOpacity = 0.25 + m.litLevel * 0.55 + m.highlightLevel * 0.2;
+                const coreScale = 0.72 + m.litLevel * 0.28 + m.highlightLevel * 0.28;
+
+                return (
+                  <button
+                    key={star.id}
+                    type="button"
+                    onClick={() => handleStarClick(idx)}
+                    style={{ left: `${star.x}%`, top: `${star.y}%` }}
+                    aria-label={`${star.starName}: ${star.title}`}
+                    className="group absolute -translate-x-1/2 -translate-y-1/2 p-4 focus:outline-none"
                   >
-                    <defs>
-                      <filter id="cassiopeia-glow" x="-40%" y="-40%" width="180%" height="180%">
-                        <feGaussianBlur stdDeviation="1.1" result="blur" />
-                        <feMerge>
-                          <feMergeNode in="blur" />
-                          <feMergeNode in="SourceGraphic" />
-                        </feMerge>
-                      </filter>
-                    </defs>
-
-                    {/* Faint dashed guide constellation */}
-                    {CASSIOPEIA_STARS.slice(0, -1).map((star, idx) => {
-                      const next = CASSIOPEIA_STARS[idx + 1];
-                      return (
-                        <line
-                          key={`dash-${star.id}`}
-                          x1={star.x}
-                          y1={star.y}
-                          x2={next.x}
-                          y2={next.y}
-                          stroke="#9EB4FF"
-                          strokeOpacity="0.26"
-                          strokeWidth="0.32"
-                          strokeDasharray="1.1 1.7"
-                        />
-                      );
-                    })}
-
-                    {/* Continuously scroll-drawn luminous lines */}
-                    {CASSIOPEIA_STARS.slice(0, -1).map((star, idx) => {
-                      const next = CASSIOPEIA_STARS[idx + 1];
-                      const draw = getSegmentDraw(idx);
-                      if (draw <= 0.005) return null;
-
-                      return (
-                        <line
-                          key={`lit-${star.id}`}
-                          x1={star.x}
-                          y1={star.y}
-                          x2={next.x}
-                          y2={next.y}
-                          pathLength={1}
-                          strokeDasharray={1}
-                          strokeDashoffset={1 - draw}
-                          stroke={next.isNorthStar ? "#FFD2AD" : "#DCE7FF"}
-                          strokeWidth="0.58"
-                          strokeLinecap="round"
-                          filter="url(#cassiopeia-glow)"
-                        />
-                      );
-                    })}
-                  </svg>
-
-                  {/* 5 Luminous Cassiopeia Star Nodes */}
-                  {CASSIOPEIA_STARS.map((star, idx) => {
-                    const isLit = getStarLit(idx);
-                    const isCurrent = displayedIdx === idx;
-                    const warm = Boolean(star.isNorthStar);
-
-                    return (
-                      <button
-                        key={star.id}
-                        type="button"
-                        onClick={() => handleStarClick(idx)}
+                    {/* Centered bloom anchor (never changes translate!) */}
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute left-1/2 top-1/2 h-16 w-16 -translate-x-1/2 -translate-y-1/2"
+                    >
+                      <span
+                        className="block h-full w-full rounded-full"
                         style={{
-                          left: `${star.x}%`,
-                          top: `${(star.y / 64) * 100}%`,
+                          opacity: bloomOpacity,
+                          transform: `scale(${bloomScale})`,
+                          background: warm
+                            ? "radial-gradient(circle, rgba(255,216,178,0.95) 0%, rgba(242,118,27,0.52) 34%, transparent 72%)"
+                            : "radial-gradient(circle, rgba(244,247,255,0.95) 0%, rgba(93,135,255,0.55) 36%, transparent 74%)",
                         }}
-                        aria-label={`${star.starName}: ${star.title}`}
-                        className="group absolute -translate-x-1/2 -translate-y-1/2 p-4 focus:outline-none"
-                      >
-                        {/* Outer blue/amber radial bloom (matches Cassiopeia photo glow) */}
-                        <span
-                          aria-hidden="true"
-                          className={`pointer-events-none absolute left-1/2 top-1/2 rounded-full transition-all duration-500 ${
-                            isCurrent ? "cosmos-star-pulse" : "-translate-x-1/2 -translate-y-1/2"
-                          }`}
-                          style={{
-                            width: isCurrent ? "62px" : isLit ? "42px" : "20px",
-                            height: isCurrent ? "62px" : isLit ? "42px" : "20px",
-                            background: warm
-                              ? isLit || isCurrent
-                                ? "radial-gradient(circle, rgba(255,190,130,0.9) 0%, rgba(242,118,27,0.48) 38%, transparent 72%)"
-                                : "radial-gradient(circle, rgba(255,178,122,0.28) 0%, transparent 70%)"
-                              : isLit || isCurrent
-                              ? "radial-gradient(circle, rgba(244,247,255,0.95) 0%, rgba(93,135,255,0.52) 40%, transparent 74%)"
-                              : "radial-gradient(circle, rgba(158,180,255,0.24) 0%, transparent 70%)",
-                          }}
-                        />
+                      />
+                    </span>
 
-                        {/* Crisp white-hot star core */}
-                        <span
-                          className={`relative block rounded-full transition-all duration-300 ${
-                            warm
-                              ? isCurrent
-                                ? "h-3.5 w-3.5 bg-[#FFF4E8] shadow-[0_0_16px_#F2761B]"
-                                : isLit
-                                ? "h-2.5 w-2.5 bg-[#FFB27A]"
-                                : "h-2 w-2 bg-[#FFB27A]/40 group-hover:bg-[#FFB27A]"
-                              : isCurrent
-                              ? "h-3.5 w-3.5 bg-white shadow-[0_0_16px_#8FB0FF]"
-                              : isLit
-                              ? "h-2.5 w-2.5 bg-[#EAF0FF]"
-                              : "h-2 w-2 bg-[#9EB4FF]/35 group-hover:bg-[#8FB0FF]"
-                          }`}
-                        />
+                    {/* Arrival impact shockwave flare */}
+                    {m.arrivalFlare > 0.01 && (
+                      <span
+                        aria-hidden="true"
+                        className="pointer-events-none absolute left-1/2 top-1/2 h-14 w-14 -translate-x-1/2 -translate-y-1/2 rounded-full border"
+                        style={{
+                          opacity: m.arrivalFlare * 0.85,
+                          transform: `scale(${0.6 + (1 - m.arrivalFlare) * 1.4})`,
+                          borderColor: warm ? "#FFB27A" : "#8FB0FF",
+                        }}
+                      />
+                    )}
 
-                        {/* Constellation Star Label */}
-                        <span
-                          className={`pointer-events-none absolute left-1/2 whitespace-nowrap text-[11px] font-semibold tracking-wide transition-all duration-300 -translate-x-1/2 ${
-                            idx === 3 ? "top-8" : "-top-2"
-                          } ${
-                            warm
-                              ? isCurrent || isLit
-                                ? "text-[#FFB27A]"
-                                : "text-[#FFB27A]/45"
-                              : isCurrent
-                              ? "text-[#8FB0FF]"
-                              : isLit
-                              ? "text-[#F4F7FF]/90"
-                              : "text-[#AEB9D2]/40 group-hover:text-[#AEB9D2]"
-                          }`}
-                        >
-                          {star.shortLabel}
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
+                    {/* Crisp star core — zero class toggles so zero flicker */}
+                    <span
+                      className="relative block h-3 w-3"
+                      style={{ transform: `scale(${coreScale})` }}
+                    >
+                      <span
+                        aria-hidden="true"
+                        className="cosmos-star-pulse pointer-events-none absolute -inset-1.5 rounded-full"
+                        style={{
+                          opacity: m.highlightLevel * 0.75,
+                          background: warm
+                            ? "radial-gradient(circle, rgba(255,178,122,0.85) 0%, transparent 70%)"
+                            : "radial-gradient(circle, rgba(143,176,255,0.85) 0%, transparent 70%)",
+                        }}
+                      />
+                      <span
+                        className="relative block h-full w-full rounded-full"
+                        style={{
+                          backgroundColor: warm
+                            ? m.litLevel > 0.3 || m.highlightLevel > 0.3
+                              ? "#FFF4E8"
+                              : "rgba(255,178,122,0.5)"
+                            : m.litLevel > 0.3 || m.highlightLevel > 0.3
+                            ? "#FFFFFF"
+                            : "rgba(158,180,255,0.45)",
+                          boxShadow: warm
+                            ? `0 0 ${12 + m.highlightLevel * 12}px rgba(242,118,27,${
+                                0.35 + m.litLevel * 0.55
+                              })`
+                            : `0 0 ${12 + m.highlightLevel * 12}px rgba(143,176,255,${
+                                0.3 + m.litLevel * 0.55
+                              })`,
+                        }}
+                      />
+                    </span>
 
-                {/* "Learn more v" cue under docked Cassiopeia */}
-                {isDocked && (
+                    {/* Star Label */}
+                    <span
+                      className={`pointer-events-none absolute left-1/2 -translate-x-1/2 whitespace-nowrap text-[11px] font-semibold tracking-wide ${
+                        idx === 3 ? "top-8" : "-top-2"
+                      }`}
+                      style={{
+                        color: warm
+                          ? "#FFB27A"
+                          : m.highlightLevel > 0.45
+                          ? "#8FB0FF"
+                          : "#F4F7FF",
+                        opacity: 0.38 + m.litLevel * 0.48 + m.highlightLevel * 0.14,
+                      }}
+                    >
+                      {star.shortLabel}
+                    </span>
+                  </button>
+                );
+              })}
+
+              {/* Flying Star Orbs (Detaching from Callout & Arcing into Cassiopeia!) */}
+              {CASSIOPEIA_STARS.map((star, idx) => {
+                const m = starMetrics[idx];
+                if (!m.isFlying) return null;
+                const warm = Boolean(star.isNorthStar);
+                const orbOpacity =
+                  Math.sin(clamp(m.flightT) * Math.PI * 0.92 + 0.08);
+
+                return (
                   <div
-                    className="mt-4 flex flex-wrap items-center justify-center gap-4 text-xs lg:justify-start lg:pl-8"
-                    style={{ opacity: dockT }}
+                    key={`orb-${star.id}`}
+                    aria-hidden="true"
+                    className="pointer-events-none absolute z-30 -translate-x-1/2 -translate-y-1/2"
+                    style={{
+                      left: `${m.flyX}%`,
+                      top: `${m.flyY}%`,
+                      opacity: orbOpacity,
+                    }}
                   >
-                    <Link
-                      href="/leaderboard"
-                      className="inline-flex items-center gap-1.5 font-semibold text-[#FFB27A] hover:underline"
-                    >
-                      <Flame className="h-3.5 w-3.5" />
-                      Buka Season Leaderboard
-                    </Link>
-                    <button
-                      type="button"
-                      onClick={scrollToCapabilities}
-                      className="inline-flex items-center gap-1 font-medium text-[#8FB0FF] hover:text-[#F4F7FF]"
-                    >
-                      Detail aturan
-                      <ChevronDown className="h-3.5 w-3.5" />
-                    </button>
+                    <span
+                      className="block h-10 w-10 rounded-full"
+                      style={{
+                        background: warm
+                          ? "radial-gradient(circle, #FFF4E8 0%, rgba(242,118,27,0.85) 30%, transparent 72%)"
+                          : "radial-gradient(circle, #FFFFFF 0%, rgba(143,176,255,0.85) 32%, transparent 72%)",
+                      }}
+                    />
                   </div>
-                )}
-              </div>
+                );
+              })}
+            </div>
 
-              {/* STAGES 1–5 FLOATING CALLOUT (Frameless in open sky, alternates left/right) */}
-              {calloutEnvelope > 0.02 && (
+            {/* STAGES 1–5 FLOATING CALLOUTS (Every star moves IN, drifts, and moves OUT smoothly!) */}
+            {CASSIOPEIA_STARS.map((star, idx) => {
+              const m = starMetrics[idx];
+              if (m.calloutOpacity <= 0.005) return null;
+              const warm = Boolean(star.isNorthStar);
+              const beaconVisible = !m.isFlying;
+
+              return (
                 <div
-                  className="pointer-events-none absolute inset-x-0 bottom-8 z-20 mx-auto max-w-5xl px-4 sm:bottom-12"
-                  style={{ opacity: calloutEnvelope }}
+                  key={`callout-${star.id}`}
+                  className="pointer-events-none absolute inset-x-4 bottom-8 z-20 sm:inset-x-8 sm:bottom-14"
+                  style={{
+                    opacity: m.calloutOpacity,
+                    transform: `translate3d(0, ${m.calloutY}px, 0)`,
+                  }}
                 >
                   <div
                     className={`flex items-start gap-4 ${
-                      activeStar.align === "right"
+                      star.align === "right"
                         ? "md:ml-auto md:max-w-lg md:flex-row-reverse md:text-right"
                         : "md:mr-auto md:max-w-lg"
                     }`}
                   >
-                    {/* Glowing beacon dot + horizontal hairline */}
-                    <div className="mt-2.5 hidden shrink-0 items-center md:flex">
+                    {/* Callout Beacon Star + Hairline (launches into sky when flight starts!) */}
+                    <div
+                      className="mt-2.5 hidden shrink-0 items-center md:flex"
+                      style={{
+                        opacity: beaconVisible ? 1 : 0,
+                      }}
+                    >
                       <span
-                        className={`h-2.5 w-2.5 rounded-full ${
-                          activeStar.isNorthStar
-                            ? "bg-[#F2761B] shadow-[0_0_14px_#F2761B]"
-                            : "bg-[#8FB0FF] shadow-[0_0_14px_#8FB0FF]"
+                        className={`h-3 w-3 rounded-full ${
+                          warm
+                            ? "bg-[#FFF4E8] shadow-[0_0_16px_#F2761B]"
+                            : "bg-white shadow-[0_0_16px_#8FB0FF]"
                         }`}
                       />
                       <span
                         className={`h-px w-10 ${
-                          activeStar.isNorthStar
-                            ? "bg-gradient-to-r from-[#F2761B]/70 to-transparent"
-                            : "bg-gradient-to-r from-[#8FB0FF]/70 to-transparent"
+                          warm
+                            ? "bg-gradient-to-r from-[#F2761B]/80 to-transparent"
+                            : "bg-gradient-to-r from-[#8FB0FF]/80 to-transparent"
                         }`}
                       />
                     </div>
@@ -573,42 +721,47 @@ export default function TourPage() {
                     <div className="space-y-2">
                       <div
                         className={`inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider ${
-                          activeStar.isNorthStar
-                            ? "text-[#FFB27A]"
-                            : "text-[#8FB0FF]"
+                          warm ? "text-[#FFB27A]" : "text-[#8FB0FF]"
                         }`}
                       >
-                        {renderStarIcon(activeStar.icon, activeStar.isNorthStar)}
-                        <span>{activeStar.subtitle}</span>
+                        {renderStarIcon(star.icon, warm)}
+                        <span>{star.subtitle}</span>
                       </div>
                       <h2 className="text-2xl font-bold tracking-[-0.025em] text-[#F4F7FF] sm:text-3xl">
-                        {activeStar.title}
+                        {star.title}
                       </h2>
                       <p className="text-sm leading-relaxed text-[#AEB9D2] sm:text-base">
-                        {activeStar.description}
+                        {star.description}
                       </p>
                     </div>
                   </div>
                 </div>
-              )}
+              );
+            })}
 
-              {/* STAGE 6: DOCKED RIGHT-HAND INTERACTIVE LIST (Frameless fansky-rail) */}
+            {/* STAGE 6: DOCKED EXPLORER PANEL (Slides in smoothly on the right on lg+, bottom on mobile) */}
+            {dockT > 0.01 && (
               <div
-                className="tour-explorer-panel mt-6 lg:mt-0 lg:pl-8"
-                style={
-                  {
-                    "--dock-t": dockT,
-                    opacity: dockT,
-                    transform: `translate3d(${(1 - dockT) * 32}px, 0, 0)`,
-                    pointerEvents: dockT < 0.3 ? "none" : "auto",
-                    display: dockT < 0.02 ? "none" : "block",
-                  } as CSSProperties
-                }
+                className="tour-explorer-panel absolute inset-x-4 bottom-6 z-20 lg:inset-y-0 lg:left-auto lg:right-8 lg:flex lg:flex-col lg:justify-center"
+                style={{
+                  opacity: dockT,
+                  transform: `translate3d(${(1 - dockT) * 44}px, 0, 0)`,
+                  pointerEvents: dockT < 0.35 ? "none" : "auto",
+                }}
               >
-                <div className="mb-4 text-xs font-bold uppercase tracking-wider text-[#8FB0FF]">
-                  5 Bintang Cassiopeia · Klik untuk Detail
+                <div className="mb-3 flex items-center justify-between text-xs font-bold uppercase tracking-wider text-[#8FB0FF]">
+                  <span>5 Bintang Cassiopeia</span>
+                  <button
+                    type="button"
+                    onClick={scrollToCapabilities}
+                    className="inline-flex items-center gap-1 font-medium normal-case text-[#AEB9D2] hover:text-[#F4F7FF]"
+                  >
+                    Detail aturan
+                    <ChevronDown className="h-3.5 w-3.5 text-[#8FB0FF]" />
+                  </button>
                 </div>
-                <ul className="space-y-2.5">
+
+                <ul className="space-y-2">
                   {CASSIOPEIA_STARS.map((star, idx) => {
                     const active = dockSelectedIdx === idx;
                     return (
@@ -617,12 +770,12 @@ export default function TourPage() {
                           type="button"
                           onClick={() => setDockSelectedIdx(idx)}
                           data-active={active}
-                          className={`fansky-rail w-full px-4 py-3 text-left transition-all ${
+                          className={`fansky-rail w-full px-4 py-3 text-left transition-colors ${
                             star.isNorthStar ? "fansky-rail-warm" : ""
                           } ${
                             active
-                              ? "bg-white/[0.03]"
-                              : "bg-transparent hover:bg-white/[0.02]"
+                              ? "bg-[#0D1326]/75"
+                              : "bg-transparent hover:bg-white/[0.025]"
                           }`}
                         >
                           <div className="flex items-center justify-between gap-2">
@@ -654,8 +807,24 @@ export default function TourPage() {
                     );
                   })}
                 </ul>
+
+                <div className="mt-5 flex flex-wrap items-center gap-3 pl-4">
+                  <Link
+                    href="/leaderboard"
+                    className="inline-flex items-center gap-1.5 rounded-[17.5px] bg-[#F2761B] px-5 py-2 text-xs font-semibold text-[#070B18] transition-colors hover:bg-[#ff852d]"
+                  >
+                    <Flame className="h-3.5 w-3.5" />
+                    Buka Season Leaderboard
+                  </Link>
+                  <Link
+                    href="/"
+                    className="inline-flex items-center gap-1.5 rounded-[17.5px] border border-white/25 px-5 py-2 text-xs font-semibold text-[#F4F7FF] hover:border-[#8FB0FF]/60"
+                  >
+                    Active Edition
+                  </Link>
+                </div>
               </div>
-            </div>
+            )}
           </div>
         </div>
       </div>
